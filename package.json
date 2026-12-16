@@ -1,7 +1,7 @@
 {
-  "name": "project-name",
-  "description": "Project Name — website by TOMO Studio",
-  "author": "TOMO Studio <hello@tomostudio.id> (https://tomostudio.id)",
+  "name": "esd-ecs",
+  "description": "Education for Sustainable Development in English for Computer Science",
+  "author": "Dimas Aditya Mukhsinin",
   "version": "1.0.0",
   "private": true,
   "license": "UNLICENSED",

@@ -1,11 +1,15 @@
 import { defineField, defineType } from "sanity"
-import { createSeoField, linkArrayMember } from "../shared/fields"
+import {
+  createImageField,
+  createSeoField,
+  linkArrayMember,
+} from "../shared/fields"
 
 export default defineType({
   name: "generalSettings",
   title: "General",
   type: "document",
-  initialValue: () => ({ webTitle: "Project Name" }),
+  initialValue: () => ({ webTitle: "ESD in ECS" }),
   fields: [
     defineField({
       name: "webTitle",
@@ -13,6 +17,7 @@ export default defineType({
       type: "string",
       validation: (Rule) => Rule.required(),
     }),
+    createImageField({ name: "logo", title: "Logo", hotspot: false }),
     defineField({
       name: "menu",
       title: "Menu",

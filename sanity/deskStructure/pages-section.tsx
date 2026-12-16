@@ -1,4 +1,4 @@
-import { BiFile, BiHome } from "react-icons/bi"
+import { BiFile, BiHome, BiInfoCircle } from "react-icons/bi"
 import type { StructureBuilder } from "sanity/structure"
 
 export const createPagesSection = (S: StructureBuilder) =>
@@ -13,5 +13,9 @@ export const createPagesSection = (S: StructureBuilder) =>
             .title("Home")
             .icon(() => <BiHome />)
             .child(S.document().schemaType("home").documentId("home")),
+          S.listItem()
+            .title("About")
+            .icon(() => <BiInfoCircle />)
+            .child(S.document().schemaType("about").documentId("about")),
         ]),
     )

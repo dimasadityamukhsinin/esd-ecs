@@ -1,10 +1,24 @@
-import { defineField, defineType } from "sanity"
-import {
-  createImageField,
-  createLinkField,
-  createSeoField,
-  createVideoField,
-} from "../shared/fields"
+import { defineArrayMember, defineField, defineType } from "sanity"
+import { createImageField, createSeoField } from "../shared/fields"
+
+const textColumn = defineArrayMember({
+  type: "object",
+  name: "textColumn",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "body",
+      title: "Body",
+      type: "modulContent",
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+})
 
 /** Singleton — mounted in deskStructure as S.document().documentId("home"). */
 export default defineType({
@@ -19,26 +33,47 @@ export default defineType({
   fields: [
     createSeoField({ group: "seo" }),
     defineField({
-      name: "title",
-      title: "Title",
+      name: "headline",
+      title: "Headline",
       type: "string",
       group: "content",
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: "description",
-      title: "Description",
-      type: "blockContent",
+      name: "tagline",
+      title: "Tagline",
+      type: "string",
       group: "content",
     }),
-    createImageField({
-      name: "image",
-      title: "Image",
+    defineField({
+      name: "columns",
+      title: "Two columns",
+      type: "array",
       group: "content",
-      required: false,
+      of: [textColumn],
+      validation: (Rule) => Rule.max(2),
     }),
-    createVideoField({ name: "video", title: "Video", group: "content" }),
-    createLinkField({ name: "cta", title: "Button", group: "content" }),
+    defineField({
+      name: "feature",
+      title: "Image + text",
+      type: "object",
+      group: "content",
+      fields: [
+        createImageField({ name: "image", title: "Image" }),
+        defineField({
+          name: "title",
+          title: "Title",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: "body",
+          title: "Body",
+          type: "modulContent",
+          validation: (Rule) => Rule.required(),
+        }),
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: "Home" }),

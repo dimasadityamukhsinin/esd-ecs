@@ -19,7 +19,7 @@ import { apiVersion, dataset, projectId } from "./sanity/env"
 import { schemaTypes } from "./sanity/schemas"
 
 export default defineConfig({
-  title: "Project Name",
+  title: "ESD in ECS",
   icon: StudioLogo,
   basePath: "/admin",
   projectId,

@@ -6,7 +6,7 @@ import {
 } from "sanity"
 import { LINKABLE_TYPES } from "@/utils/routes"
 
-export const DEFAULT_ALT = "Project Name"
+export const DEFAULT_ALT = "ESD in ECS"
 
 export const SEO_DESCRIPTION =
   "Search Engine Optimization allows to improve the ranking in search results."

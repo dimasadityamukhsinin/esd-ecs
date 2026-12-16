@@ -15,6 +15,49 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: sanity/schema.json
+export type ModulContent = Array<
+  | {
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h3";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<
+        | {
+            address: string;
+            _type: "addEmail";
+            _key: string;
+          }
+        | {
+            url: string;
+            _type: "link";
+            _key: string;
+          }
+        | {
+            number: string;
+            _type: "phoneNumber";
+            _key: string;
+          }
+      >;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }
+  | {
+      headerRow?: boolean;
+      rows: Array<{
+        cells?: Array<string>;
+        _type: "row";
+        _key: string;
+      }>;
+      _type: "table";
+      _key: string;
+    }
+>;
+
 export type BlockContent = Array<{
   children?: Array<{
     marks?: Array<string>;
@@ -46,18 +89,18 @@ export type BlockContent = Array<{
   _key: string;
 }>;
 
-export type HomeReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "home";
-};
-
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type HomeReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "home";
 };
 
 export type GeneralSettings = {
@@ -67,6 +110,14 @@ export type GeneralSettings = {
   _updatedAt: string;
   _rev: string;
   webTitle: string;
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
   menu?: Array<{
     label: string;
     type: "internal" | "external" | "email" | "phone";
@@ -123,13 +174,6 @@ export type Footer = {
   }>;
 };
 
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
-};
-
 export type Home = {
   _id: string;
   _type: "home";
@@ -148,23 +192,38 @@ export type Home = {
       _type: "image";
     };
   };
-  title: string;
-  description?: BlockContent;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  video?: {
-    file?: {
-      asset?: SanityFileAssetReference;
+  headline: string;
+  tagline?: string;
+  columns?: Array<{
+    title: string;
+    body: ModulContent;
+    _type: "textColumn";
+    _key: string;
+  }>;
+  feature?: {
+    image?: {
+      asset?: SanityImageAssetReference;
       media?: unknown;
-      _type: "file";
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      _type: "image";
     };
-    poster?: {
+    title: string;
+    body: ModulContent;
+  };
+};
+
+export type About = {
+  _id: string;
+  _type: "about";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  seo?: {
+    seo_description?: string;
+    seo_keywords?: string;
+    seo_image?: {
       asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
@@ -173,15 +232,130 @@ export type Home = {
       _type: "image";
     };
   };
-  cta?: {
-    label: string;
-    type: "internal" | "external" | "email" | "phone";
-    internal?: HomeReference;
-    url?: string;
-    email?: string;
-    phone?: string;
-    newTab?: boolean;
+  body: ModulContent;
+};
+
+export type MajorReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "major";
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type Modul = {
+  _id: string;
+  _type: "modul";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  major: MajorReference;
+  deadline: string;
+  shortDescription?: string;
+  thumbnail?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
   };
+  sections: Array<{
+    title: string;
+    description?: string;
+    assessment?: boolean;
+    blocks?: Array<
+      | {
+          body: ModulContent;
+          _type: "contentBlock";
+          _key: string;
+        }
+      | {
+          url: string;
+          _type: "youtubeBlock";
+          _key: string;
+        }
+      | {
+          file: {
+            asset?: SanityFileAssetReference;
+            media?: unknown;
+            _type: "file";
+          };
+          _type: "audioBlock";
+          _key: string;
+        }
+      | {
+          point: number;
+          words: Array<string>;
+          sentences: Array<string>;
+          _type: "dragAndDropQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          sentences: Array<string>;
+          _type: "typedBlanksQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          label?: string;
+          inputSide: "left" | "right";
+          rows: Array<{
+            prompt: string;
+            answer: string;
+            _type: "row";
+            _key: string;
+          }>;
+          _type: "wordTableQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          items: Array<{
+            text: string;
+            position: number;
+            _type: "item";
+            _key: string;
+          }>;
+          _type: "numberOrderQuestion";
+          _key: string;
+        }
+      | {
+          pointOrder: number;
+          pointBlanks: number;
+          words: Array<string>;
+          sentences: Array<string>;
+          _type: "orderAndFillQuestion";
+          _key: string;
+        }
+    >;
+    _type: "modulSection";
+    _key: string;
+  }>;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
+};
+
+export type Major = {
+  _id: string;
+  _type: "major";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -246,12 +420,6 @@ export type MediaTag = {
   _updatedAt: string;
   _rev: string;
   name?: Slug;
-};
-
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -352,21 +520,26 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | ModulContent
   | BlockContent
-  | HomeReference
   | SanityImageAssetReference
+  | HomeReference
   | GeneralSettings
   | SanityImageCrop
   | SanityImageHotspot
   | Footer
-  | SanityFileAssetReference
   | Home
+  | About
+  | MajorReference
+  | SanityFileAssetReference
+  | Modul
+  | Slug
+  | Major
   | SanityReleaseMetadata
   | SystemRelease
   | MediaFolderReference
   | MediaFolder
   | MediaTag
-  | Slug
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -380,57 +553,11 @@ export type AllSanitySchemaTypes =
 // Variable: HOME_PAGE_QUERY
 // Query: *[_type == "home"][0] {    title,    description,    image { ..., asset-> { _id, url, metadata { lqip, dimensions } } },    video {      file { asset-> { url } },      poster { ..., asset-> { _id, url, metadata { lqip, dimensions } } }    },    cta { ..., internal-> { _type, "slug": slug.current } }  }
 export type HOME_PAGE_QUERY_RESULT = {
-  title: string;
-  description: BlockContent | null;
-  image: {
-    asset: {
-      _id: string;
-      url: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: SanityImageDimensions | null;
-      } | null;
-    } | null;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  } | null;
-  video: {
-    file: {
-      asset: {
-        url: string;
-      } | null;
-    } | null;
-    poster: {
-      asset: {
-        _id: string;
-        url: string;
-        metadata: {
-          lqip: string | null;
-          dimensions: SanityImageDimensions | null;
-        } | null;
-      } | null;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      alt?: string;
-      _type: "image";
-    } | null;
-  } | null;
-  cta: {
-    label: string;
-    type: "email" | "external" | "internal" | "phone";
-    internal: {
-      _type: "home";
-      slug: null;
-    } | null;
-    url?: string;
-    email?: string;
-    phone?: string;
-    newTab?: boolean;
-  } | null;
+  title: null;
+  description: null;
+  image: null;
+  video: null;
+  cta: null;
 } | null;
 
 // Source: app/(home)/queries.ts
@@ -456,7 +583,11 @@ export type HOME_METADATA_QUERY_RESULT = {
 // Query: {  "updatedAt": *[_type in ["home", "generalSettings"]] | order(_updatedAt desc)[0]._updatedAt,  "docs": *[_type in $types && defined(slug.current)] { _type, "slug": slug.current, _updatedAt }}
 export type SITEMAP_QUERY_RESULT = {
   updatedAt: string | null;
-  docs: Array<never>;
+  docs: Array<{
+    _type: "modul";
+    slug: string;
+    _updatedAt: string;
+  }>;
 };
 
 // Source: utils/fetchMetadata/constants.ts
@@ -488,6 +619,14 @@ export type SETTINGS_QUERY_RESULT = {
   _updatedAt: string;
   _rev: string;
   webTitle: string;
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
   menu: Array<{
     label: string;
     type: "email" | "external" | "internal" | "phone";
