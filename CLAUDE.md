@@ -35,6 +35,12 @@ them and what is specific to this project.
   Reset-password mail goes through Gmail SMTP (`utils/mail.ts`).
 - **Scores are computed on the server** from the question definitions in Sanity — never trust a score
   sent by the browser. Modul total = sum of the question scores in sections marked `assessment`.
+- **Questions reach the browser without their answers** (`app/your-learning/modul/[slug]/utils/view.ts`):
+  blanks become numbered gaps, word banks and order-and-fill sentences are shuffled with a per-student
+  seed, and the correct answer comes back only after submitting, only in practice sections. Note the
+  Sanity dataset itself is public, so this keeps answers off the page, not secret.
+- Modul URLs are `/your-learning/modul/<slug>/<section number>`; submissions are keyed by the question's
+  `_key`, so reordering sections in the Studio doesn't lose answers.
 - No CMS-edited links or videos in this project, so the template's `CmsLink`, `SanityVideo` and
   `utils/linkHref.ts` were removed (knip). Copy them back from the template if a schema ever needs
   `createLinkField` / `createVideoField`.

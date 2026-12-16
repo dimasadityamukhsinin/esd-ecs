@@ -609,6 +609,165 @@ export type SITEMAP_QUERY_RESULT = {
   }>;
 };
 
+// Source: app/your-learning/modul/[slug]/queries.ts
+// Variable: MODUL_QUERY
+// Query: *[_type == "modul" && slug.current == $slug][0] {    _id,    title,    "slug": slug.current,    deadline,    "majorId": major._ref,    sections[] {      _key,      title,      description,      assessment,      blocks[] {        ...,        _type == "contentBlock" => {          body[] {            ...,            _type == "image" => { ..., asset-> { _id, url, metadata { lqip, dimensions } } }          }        },        _type == "audioBlock" => { "url": file.asset->url }      }    }  }
+export type MODUL_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  deadline: string;
+  majorId: string;
+  sections: Array<{
+    _key: string;
+    title: string;
+    description: string | null;
+    assessment: boolean | null;
+    blocks: Array<
+      | {
+          file: {
+            asset?: SanityFileAssetReference;
+            media?: unknown;
+            _type: "file";
+          };
+          _type: "audioBlock";
+          _key: string;
+          url: string | null;
+        }
+      | {
+          body: Array<
+            | {
+                children?: Array<{
+                  marks?: Array<string>;
+                  text?: string;
+                  _type: "span";
+                  _key: string;
+                }>;
+                style?: "h3" | "normal";
+                listItem?: "bullet" | "number";
+                markDefs?: Array<
+                  | {
+                      address: string;
+                      _type: "addEmail";
+                      _key: string;
+                    }
+                  | {
+                      url: string;
+                      _type: "link";
+                      _key: string;
+                    }
+                  | {
+                      number: string;
+                      _type: "phoneNumber";
+                      _key: string;
+                    }
+                >;
+                level?: number;
+                _type: "block";
+                _key: string;
+              }
+            | {
+                headerRow?: boolean;
+                rows: Array<{
+                  cells?: Array<string>;
+                  _type: "row";
+                  _key: string;
+                }>;
+                _type: "table";
+                _key: string;
+              }
+          >;
+          _type: "contentBlock";
+          _key: string;
+        }
+      | {
+          point: number;
+          words: Array<string>;
+          sentences: Array<string>;
+          _type: "dragAndDropQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          items: Array<{
+            text: string;
+            position: number;
+            _type: "item";
+            _key: string;
+          }>;
+          _type: "numberOrderQuestion";
+          _key: string;
+        }
+      | {
+          pointOrder: number;
+          pointBlanks: number;
+          words: Array<string>;
+          sentences: Array<string>;
+          _type: "orderAndFillQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          sentences: Array<string>;
+          _type: "typedBlanksQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          label?: string;
+          inputSide: "left" | "right";
+          rows: Array<{
+            prompt: string;
+            answer: string;
+            _type: "row";
+            _key: string;
+          }>;
+          _type: "wordTableQuestion";
+          _key: string;
+        }
+      | {
+          url: string;
+          _type: "youtubeBlock";
+          _key: string;
+        }
+    > | null;
+  }>;
+} | null;
+
+// Source: app/your-learning/modul/[slug]/queries.ts
+// Variable: MODUL_METADATA_QUERY
+// Query: *[_type == "modul" && slug.current == $slug][0] { title }
+export type MODUL_METADATA_QUERY_RESULT = {
+  title: string;
+} | null;
+
+// Source: app/your-learning/queries.ts
+// Variable: MODUL_LIST_QUERY
+// Query: *[_type == "modul" && major._ref == $majorId] | order(deadline asc, _createdAt asc) {    _id,    title,    "slug": slug.current,    deadline,    shortDescription,    thumbnail { ..., asset-> { _id, url, metadata { lqip, dimensions } } },    "assessmentKeys": sections[assessment == true].blocks[]._key  }
+export type MODUL_LIST_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  deadline: string;
+  shortDescription: string | null;
+  thumbnail: {
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  } | null;
+  assessmentKeys: Array<string | null>;
+}>;
+
 // Source: utils/fetchMetadata/constants.ts
 // Variable: METADATA_SETTINGS_QUERY
 // Query: *[_type == "generalSettings"][0] { webTitle, seo }
@@ -671,6 +830,9 @@ declare global {
     '*[_type == "about"][0] { body }': ABOUT_PAGE_QUERY_RESULT;
     '*[_type == "about"][0] { seo }': ABOUT_METADATA_QUERY_RESULT;
     '{\n  "updatedAt": *[_type in ["home", "generalSettings"]] | order(_updatedAt desc)[0]._updatedAt,\n  "docs": *[_type in $types && defined(slug.current)] { _type, "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
+    '\n  *[_type == "modul" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    deadline,\n    "majorId": major._ref,\n    sections[] {\n      _key,\n      title,\n      description,\n      assessment,\n      blocks[] {\n        ...,\n        _type == "contentBlock" => {\n          body[] {\n            ...,\n            _type == "image" => { ..., asset-> { _id, url, metadata { lqip, dimensions } } }\n          }\n        },\n        _type == "audioBlock" => { "url": file.asset->url }\n      }\n    }\n  }\n': MODUL_QUERY_RESULT;
+    '\n  *[_type == "modul" && slug.current == $slug][0] { title }\n': MODUL_METADATA_QUERY_RESULT;
+    '\n  *[_type == "modul" && major._ref == $majorId] | order(deadline asc, _createdAt asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    deadline,\n    shortDescription,\n    thumbnail { ..., asset-> { _id, url, metadata { lqip, dimensions } } },\n    "assessmentKeys": sections[assessment == true].blocks[]._key\n  }\n': MODUL_LIST_QUERY_RESULT;
     '*[_type == "generalSettings"][0] { webTitle, seo }': METADATA_SETTINGS_QUERY_RESULT;
     '*[_type == "generalSettings"][0] {\n  webTitle,\n  logo { ..., asset-> { _id, url, metadata { lqip, dimensions } } },\n  seo\n}': SETTINGS_QUERY_RESULT;
   }
