@@ -148,7 +148,9 @@ def main(dump_path, json_dir, out, *admin_ids):
     next_id = 1
     for c in load("comments"):
         a = c["attributes"]
-        if a["idUser"] not in ids:
+        replies = [r for r in a["Reply"] if r["Content"] and r["idUser"] in ids]
+        # Strapi let empty comments through; keep an empty one only for its replies.
+        if a["idUser"] not in ids or not (a["Content"] or replies):
             continue
         parent = next_id
         comments.append({
@@ -156,14 +158,12 @@ def main(dump_path, json_dir, out, *admin_ids):
             "modul_id": f"modul-{a['idModule']}",
             "user_id": ids[a["idUser"]],
             "parent_id": None,
-            "content": a["Content"],
+            "content": a["Content"] or "",
             "created_at": a["publishedAt"],
         })
         likes += [{"comment_id": parent, "user_id": ids[l["idUser"]]} for l in a["Liked_User"] if l["idUser"] in ids]
         next_id += 1
-        for r in a["Reply"]:
-            if r["idUser"] not in ids:
-                continue
+        for r in replies:
             comments.append({
                 "id": next_id,
                 "modul_id": f"modul-{a['idModule']}",
