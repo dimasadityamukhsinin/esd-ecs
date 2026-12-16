@@ -1,7 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import type { FormState } from "@/components/molecules/auth-card"
+import type { FormState } from "@/types"
 import { auth } from "@/utils/auth"
 
 export const resetPassword = async (

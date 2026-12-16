@@ -3,11 +3,11 @@
 import { eq, or } from "drizzle-orm"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import type { FormState } from "@/components/molecules/auth-card"
 import { db } from "@/db"
 import { user } from "@/db/schema"
 import { sanityFetch } from "@/sanity/lib/fetch"
 import type { MAJORS_QUERY_RESULT } from "@/sanity.types"
+import type { FormState } from "@/types"
 import { auth } from "@/utils/auth"
 import { MAJORS_QUERY } from "./queries"
 

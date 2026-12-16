@@ -1,9 +1,7 @@
 import type { ReactNode } from "react"
+import FormMessage from "@/components/atoms/form-message"
 import SanityImage from "@/components/atoms/sanity-image"
-import type { SettingData } from "@/types"
-import { cn } from "@/utils/cn"
-
-export type FormState = { error?: string; success?: string } | undefined
+import type { FormState, SettingData } from "@/types"
 
 interface AuthCardProps {
   settingAPI: SettingData | null
@@ -31,17 +29,7 @@ const AuthCard = ({ settingAPI, state, children, footer }: AuthCardProps) => (
           className="object-contain"
         />
       </div>
-      {(state?.error || state?.success) && (
-        <p
-          role="alert"
-          className={cn(
-            "mb-4 rounded px-4 py-3 text-white",
-            state.error ? "bg-red-500" : "bg-green-600",
-          )}
-        >
-          {state.error ?? state.success}
-        </p>
-      )}
+      <FormMessage state={state} />
       <div className="w-full divide-y divide-gray-200 rounded-lg bg-white shadow">
         {children}
         {footer && (

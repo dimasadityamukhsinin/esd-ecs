@@ -1,8 +1,9 @@
 import { AiFillLike, AiOutlineLike } from "react-icons/ai"
 import { BsReply } from "react-icons/bs"
+import ConfirmButton from "@/components/atoms/confirm-button"
 import type { SettingData } from "@/types"
 import ModulShell, { type SectionLink } from "../components/modul-shell"
-import { toggleLike } from "./actions"
+import { deleteComment, toggleLike } from "./actions"
 import CommentForm from "./comment-form"
 import type { CommentItem, Thread } from "./types"
 
@@ -52,6 +53,14 @@ const Comment = ({ slug, item }: { slug: string; item: CommentItem }) => (
             {item.liked ? "Liked" : "Like"} {item.likes || ""}
           </button>
         </form>
+        {item.canDelete && (
+          <form action={deleteComment.bind(null, slug)}>
+            <input type="hidden" name="commentId" value={item.id} />
+            <ConfirmButton message="Delete this comment and its replies?">
+              Delete
+            </ConfirmButton>
+          </form>
+        )}
       </div>
     </div>
   </div>

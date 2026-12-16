@@ -1,6 +1,6 @@
 "use server"
 
-import type { FormState } from "@/components/molecules/auth-card"
+import type { FormState } from "@/types"
 import { auth } from "@/utils/auth"
 
 export const requestReset = async (

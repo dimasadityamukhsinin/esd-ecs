@@ -44,6 +44,23 @@ export const postComment = async (
   return { ok: Date.now() }
 }
 
+/** Authors can delete their own comment; lecturers any (with its replies). */
+export const deleteComment = async (slug: string, formData: FormData) => {
+  const id = Number(formData.get("commentId"))
+  const { user, modul } = await loadModul(slug, false)
+  if (!id) return
+  await db
+    .delete(comment)
+    .where(
+      and(
+        eq(comment.id, id),
+        eq(comment.modulId, modul._id),
+        user.isLecturer ? undefined : eq(comment.userId, user.id),
+      ),
+    )
+  revalidatePath(`/your-learning/modul/${slug}/conversations`)
+}
+
 export const toggleLike = async (slug: string, formData: FormData) => {
   const id = Number(formData.get("commentId"))
   const { user, modul } = await loadModul(slug, false)

@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm"
-import { redirect } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { db } from "@/db"
 import { legacyResult, modulCompletion, submission } from "@/db/schema"
 import { getSession } from "@/utils/auth"
@@ -33,6 +33,13 @@ export const requireUser = async () => {
   }
 }
 
+/** The signed-in lecturer; anyone else gets a 404. */
+export const requireLecturer = async () => {
+  const user = await requireUser()
+  if (!user.isLecturer) notFound()
+  return user
+}
+
 /** Moduls this student marked as complete. */
 export const completedModuls = async (userId: string) => {
   const rows = await db
@@ -43,10 +50,25 @@ export const completedModuls = async (userId: string) => {
 }
 
 /**
- * Total score per modul: the sum of the student's scores on the questions of
- * the assessment sections. Moduls finished on the Strapi site have no
- * per-question rows here, so their total is the one stored back then.
+ * A modul's total: the sum of the scores on the assessment questions. A
+ * result from the Strapi site has no per-question rows here, so it keeps the
+ * total stored back then.
  */
+export const totalScore = (
+  answers: { questionKey: string; score: number }[],
+  assessmentKeys: (string | null)[] | null,
+  legacyTotal: number | null | undefined,
+) => {
+  const keys = new Set(assessmentKeys)
+  const total = answers.length
+    ? answers
+        .filter((a) => keys.has(a.questionKey))
+        .reduce((sum, a) => sum + a.score, 0)
+    : (legacyTotal ?? 0)
+  return Math.round(total * 100) / 100
+}
+
+/** This student's total per modul (see `totalScore`). */
 export const modulScores = async (
   userId: string,
   moduls: { _id: string; assessmentKeys: (string | null)[] | null }[],
@@ -78,17 +100,14 @@ export const modulScores = async (
       ),
   ])
 
-  const scores = new Map<string, number>()
-  for (const modul of moduls) {
-    const keys = new Set(modul.assessmentKeys)
-    const own = rows.filter((row) => row.modulId === modul._id)
-    const old = legacy.find((row) => row.modulId === modul._id)
-    const total = own.length
-      ? own
-          .filter((row) => keys.has(row.questionKey))
-          .reduce((sum, row) => sum + row.score, 0)
-      : (old?.totalScore ?? 0)
-    scores.set(modul._id, Math.round(total * 100) / 100)
-  }
-  return scores
+  return new Map(
+    moduls.map((modul) => [
+      modul._id,
+      totalScore(
+        rows.filter((row) => row.modulId === modul._id),
+        modul.assessmentKeys,
+        legacy.find((row) => row.modulId === modul._id)?.totalScore,
+      ),
+    ]),
+  )
 }

@@ -16,3 +16,6 @@ export interface SessionUser {
   role: string
   hasUnread: boolean
 }
+
+/** Result of a form server action, shown by `FormMessage`. */
+export type FormState = { error?: string; success?: string } | undefined

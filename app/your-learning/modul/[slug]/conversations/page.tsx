@@ -42,6 +42,9 @@ export default async function Page({ params }: { params: Params }) {
       role: userTable.role,
       likes: sql<number>`(SELECT count(*)::int FROM comment_like l WHERE l.comment_id = ${comment.id})`,
       liked: sql<boolean>`EXISTS (SELECT 1 FROM comment_like l WHERE l.comment_id = ${comment.id} AND l.user_id = ${user.id})`,
+      canDelete: user.isLecturer
+        ? sql<boolean>`true`
+        : sql<boolean>`${comment.userId} = ${user.id}`,
     })
     .from(comment)
     .innerJoin(userTable, eq(userTable.id, comment.userId))

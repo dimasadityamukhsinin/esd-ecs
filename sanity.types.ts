@@ -597,6 +597,39 @@ export type ABOUT_METADATA_QUERY_RESULT = {
   } | null;
 } | null;
 
+// Source: app/dashboard/queries.ts
+// Variable: DASHBOARD_MODULS_QUERY
+// Query: *[_type == "modul"] | order(major->name asc, deadline asc, _createdAt asc) {    _id,    title,    "slug": slug.current,    deadline,    "majorId": major._ref,    "major": major->name  }
+export type DASHBOARD_MODULS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  deadline: string;
+  majorId: string;
+  major: string;
+}>;
+
+// Source: app/dashboard/queries.ts
+// Variable: DASHBOARD_MODUL_QUERY
+// Query: *[_type == "modul" && _id == $id][0] {    _id,    title,    "slug": slug.current,    deadline,    "majorId": major._ref,    "major": major->name,    "assessmentKeys": sections[assessment == true].blocks[]._key  }
+export type DASHBOARD_MODUL_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  deadline: string;
+  majorId: string;
+  major: string;
+  assessmentKeys: Array<string | null>;
+} | null;
+
+// Source: app/dashboard/queries.ts
+// Variable: DASHBOARD_MAJORS_QUERY
+// Query: *[_type == "major"] | order(name asc) { _id, name }
+export type DASHBOARD_MAJORS_QUERY_RESULT = Array<{
+  _id: string;
+  name: string;
+}>;
+
 // Source: app/sitemap.ts
 // Variable: SITEMAP_QUERY
 // Query: {  "updatedAt": *[_type in ["home", "generalSettings"]] | order(_updatedAt desc)[0]._updatedAt,  "docs": *[_type in $types && defined(slug.current)] { _type, "slug": slug.current, _updatedAt }}
@@ -829,6 +862,9 @@ declare global {
     '*[_type == "home"][0] { seo }': HOME_METADATA_QUERY_RESULT;
     '*[_type == "about"][0] { body }': ABOUT_PAGE_QUERY_RESULT;
     '*[_type == "about"][0] { seo }': ABOUT_METADATA_QUERY_RESULT;
+    '\n  *[_type == "modul"] | order(major->name asc, deadline asc, _createdAt asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    deadline,\n    "majorId": major._ref,\n    "major": major->name\n  }\n': DASHBOARD_MODULS_QUERY_RESULT;
+    '\n  *[_type == "modul" && _id == $id][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    deadline,\n    "majorId": major._ref,\n    "major": major->name,\n    "assessmentKeys": sections[assessment == true].blocks[]._key\n  }\n': DASHBOARD_MODUL_QUERY_RESULT;
+    '\n  *[_type == "major"] | order(name asc) { _id, name }\n': DASHBOARD_MAJORS_QUERY_RESULT;
     '{\n  "updatedAt": *[_type in ["home", "generalSettings"]] | order(_updatedAt desc)[0]._updatedAt,\n  "docs": *[_type in $types && defined(slug.current)] { _type, "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
     '\n  *[_type == "modul" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    deadline,\n    "majorId": major._ref,\n    sections[] {\n      _key,\n      title,\n      description,\n      assessment,\n      blocks[] {\n        ...,\n        _type == "contentBlock" => {\n          body[] {\n            ...,\n            _type == "image" => { ..., asset-> { _id, url, metadata { lqip, dimensions } } }\n          }\n        },\n        _type == "audioBlock" => { "url": file.asset->url }\n      }\n    }\n  }\n': MODUL_QUERY_RESULT;
     '\n  *[_type == "modul" && slug.current == $slug][0] { title }\n': MODUL_METADATA_QUERY_RESULT;

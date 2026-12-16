@@ -13,8 +13,7 @@ import type { LearningTab, ModulCard } from "../types"
 /** Data for one tab of Your Learning; shared by the three tab pages. */
 export const loadLearning = async (tab: LearningTab) => {
   const user = await requireUser()
-  // Lecturers have no major; they open moduls from the home page for now.
-  if (user.isLecturer) redirect("/")
+  if (user.isLecturer) redirect("/dashboard")
 
   const { settingAPI, modulsAPI } = await fetchPageData<{
     modulsAPI: MODUL_LIST_QUERY_RESULT

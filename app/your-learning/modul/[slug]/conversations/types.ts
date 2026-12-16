@@ -7,6 +7,8 @@ export type CommentItem = {
   role: string
   likes: number
   liked: boolean
+  /** The viewer wrote it, or is a lecturer. */
+  canDelete: boolean
 }
 
 export type Thread = CommentItem & { replies: CommentItem[] }

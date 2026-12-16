@@ -8,6 +8,11 @@ import { db } from "@/db"
 import * as schema from "@/db/schema"
 import { sendMail } from "@/utils/mail"
 
+/** Mail goes out in the background; a failed send is logged, not thrown. */
+const logMailError = (userId: string) => (error: unknown) => {
+  process.stderr.write(`Email to user ${userId} failed: ${error}\n`)
+}
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   // Sign-up and profile changes go through our server actions, which validate
@@ -23,19 +28,29 @@ export const auth = betterAuth({
       verify: ({ hash, password }) => bcrypt.compare(password, hash),
     },
     // Not awaited, so the response time doesn't reveal whether the account
-    // exists. A failed send (e.g. a wrong Gmail app password) is logged instead
-    // of becoming an unhandled rejection that would crash the server.
+    // exists.
     sendResetPassword: async ({ user, url }) => {
       sendMail(
         user.email,
         "Reset your password",
         `Open this link to choose a new password:\n\n${url}\n\nIf you didn't ask for this, ignore this email.`,
-      ).catch((error: unknown) => {
-        process.stderr.write(`Reset email to ${user.id} failed: ${error}\n`)
-      })
+      ).catch(logMailError(user.id))
+    },
+  },
+  // Only used for changing the email: the link goes to the NEW address and
+  // the change happens once it is opened. Old addresses can't be relied on
+  // (some imported accounts have made-up ones), so nothing is sent there.
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      sendMail(
+        user.email,
+        "Confirm your new email",
+        `Open this link to use this address for your ESD in ECS account:\n\n${url}\n\nIf you didn't ask for this, ignore this email.`,
+      ).catch(logMailError(user.id))
     },
   },
   user: {
+    changeEmail: { enabled: true },
     additionalFields: {
       username: { type: "string", required: true },
       nim: { type: "string", required: true },

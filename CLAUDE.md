@@ -49,6 +49,11 @@ them and what is specific to this project.
 - Sign-up and profile updates go through server actions (they validate NIM and major), so Better Auth's
   `/sign-up/email` and `/update-user` HTTP routes are closed with `disabledPaths`. Login accepts the
   username (case-insensitive, like Strapi) or the email.
+- **Lecturer dashboard** (`/dashboard`): results per modul (+ CSV), sending/deleting notifications.
+  Content is still edited in the Sanity Studio at `/admin`, which needs a Sanity account invited to
+  the project — separate from the site login. Score rule lives once in `totalScore` (`utils/learning`).
+- Email changes are confirmed by a link sent to the NEW address only (`emailVerification` in
+  `utils/auth`); some imported accounts have made-up old addresses.
 - Pages that need the logged-in user are dynamic (they read cookies), so `revalidate` there only
   affects the CMS fetches.
 
