@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["hooks/index.ts"],
+  "entry": ["hooks/index.ts", "scripts/*.mjs"],
   "ignore": ["sanity.types.ts", ".agents/**"],
   "rules": {
     "exports": "off",

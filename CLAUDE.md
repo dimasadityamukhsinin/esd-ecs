@@ -1,4 +1,4 @@
-# Project Name
+# ESD in ECS
 
 This project follows the **TOMO stack** (Next.js App Router + Sanity + Tailwind v4 + Biome). The full
 conventions live in the studio's global `tomo-stack.md` rules; this file only records **deviations** from
@@ -28,8 +28,21 @@ them and what is specific to this project.
 
 ## Deviations from the TOMO stack
 
-_None yet._
+- **Student data lives in Neon Postgres, not Sanity.** The Sanity Free plan only has public datasets, so
+  accounts, answers, scores, comments and notifications must never be stored there. `db/schema.ts`
+  (Drizzle) + `db/index.ts`; tables are created by the plain SQL in `db/migrations/` (keep both in sync,
+  apply with `node --env-file=.env.local scripts/db-migrate.mjs <file.sql>`). Rows point at Sanity
+  documents by `_id` (`modulId`, `majorId`).
+- **Login = Better Auth** (`utils/auth`, route `app/api/auth/[...all]`), email/password hashed with
+  bcrypt so the accounts imported from Strapi keep their passwords. Roles: `student` | `lecturer`.
+  Reset-password mail goes through Gmail SMTP (`utils/mail.ts`).
+- **Scores are computed on the server** from the question definitions in Sanity — never trust a score
+  sent by the browser. Modul total = sum of the question scores in sections marked `assessment`.
+- Pages that need the logged-in user are dynamic (they read cookies), so `revalidate` there only
+  affects the CMS fetches.
 
 ## Project notes
 
 - Created from the `tomostudio/next-interactive-starter` template.
+- Migrated from Strapi (repo `esd-ecs-cms`, Fly.io) in Dec 2026. One-off scripts in
+  `scripts/migrate-strapi/` — delete the folder once the migration is done.
