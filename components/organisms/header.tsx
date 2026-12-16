@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { IoNotificationsOutline } from "react-icons/io5"
 import Container from "@/components/atoms/container"
 import Link from "@/components/atoms/link"
@@ -13,6 +14,9 @@ interface HeaderProps {
 }
 
 const Header = ({ settingAPI, user }: HeaderProps) => {
+  // The header never remounts, so key the menu on the path to close it after
+  // navigating.
+  const pathname = usePathname()
   const learningLink =
     user?.role === "lecturer"
       ? { href: "/dashboard", label: "Dashboard" }
@@ -51,7 +55,7 @@ const Header = ({ settingAPI, user }: HeaderProps) => {
                   </span>
                 )}
               </Link>
-              <details className="relative">
+              <details key={pathname} className="relative">
                 <summary
                   aria-label="Account menu"
                   className="flex size-10 cursor-pointer list-none items-center justify-center bg-blue-800 font-medium text-white [&::-webkit-details-marker]:hidden"

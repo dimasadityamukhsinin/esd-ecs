@@ -514,6 +514,14 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
+// Source: app/(auth)/register/queries.ts
+// Variable: MAJORS_QUERY
+// Query: *[_type == "major"] | order(name asc) { _id, name }
+export type MAJORS_QUERY_RESULT = Array<{
+  _id: string;
+  name: string;
+}>;
+
 // Source: app/(home)/queries.ts
 // Variable: HOME_PAGE_QUERY
 // Query: *[_type == "home"][0] {    headline,    tagline,    columns[] { _key, title, body },    feature {      title,      body,      image { ..., asset-> { _id, url, metadata { lqip, dimensions } } }    }  }
@@ -657,6 +665,7 @@ export type SETTINGS_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
+    '*[_type == "major"] | order(name asc) { _id, name }': MAJORS_QUERY_RESULT;
     '\n  *[_type == "home"][0] {\n    headline,\n    tagline,\n    columns[] { _key, title, body },\n    feature {\n      title,\n      body,\n      image { ..., asset-> { _id, url, metadata { lqip, dimensions } } }\n    }\n  }\n': HOME_PAGE_QUERY_RESULT;
     '*[_type == "home"][0] { seo }': HOME_METADATA_QUERY_RESULT;
     '*[_type == "about"][0] { body }': ABOUT_PAGE_QUERY_RESULT;

@@ -7,6 +7,14 @@ import Header from "@/components/organisms/header"
 import { ContextWrapper } from "@/context/state"
 import type { SessionUser, SettingData } from "@/types"
 
+/** Full-screen pages with their own logo card instead of the header. */
+const AUTH_ROUTES = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+]
+
 interface WrapperProps {
   children: ReactNode
   settingAPI: SettingData | null
@@ -29,7 +37,9 @@ const Wrapper = ({ children, settingAPI, user }: WrapperProps) => {
         Skip to content
       </a>
       {/* Outside Suspense and the presence so it never remounts on navigation. */}
-      <Header settingAPI={settingAPI} user={user} />
+      {!AUTH_ROUTES.includes(pathname) && (
+        <Header settingAPI={settingAPI} user={user} />
+      )}
       <Suspense fallback={null}>
         <PageAnimatePresence>{children}</PageAnimatePresence>
       </Suspense>
