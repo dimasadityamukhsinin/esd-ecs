@@ -1,0 +1,19 @@
+{
+  "_comment": "Read by the AI Agency Assistant bot when it creates a new project repo: the placeholders in these files are replaced with the project name, then the .tomo folder is deleted.",
+  "placeholders": {
+    "Project Name": "title",
+    "project-name": "slug"
+  },
+  "files": [
+    "CLAUDE.md",
+    "README.md",
+    "app/(home)/index.tsx",
+    "components/organisms/header.tsx",
+    "package.json",
+    "sanity.config.tsx",
+    "sanity/components/studio-logo.tsx",
+    "sanity/schemas/settings/generalSettings.ts",
+    "sanity/schemas/shared/fields.ts",
+    "utils/fetchMetadata/constants.ts"
+  ]
+}

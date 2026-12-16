@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Project design tokens (colors, fonts, breakpoints). Tailwind v4: no tailwind.config.js. */
+@theme {
+  --color-black: #111111;
+  --color-white: #ffffff;
+
+  /* next/font variables from styles/fonts.ts; the var() fallback keeps the
+     stack valid before a project font is registered. */
+  --font-sans: var(--font-brand-sans, ui-sans-serif), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-black antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: none;
+  }
+}

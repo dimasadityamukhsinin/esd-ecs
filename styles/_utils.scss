@@ -1,13 +1,3 @@
-.setflex-center {
-  @apply flex flex-col justify-center items-center content-center;
-}
-
-.setflex-center-row {
-  @apply flex flex-row justify-center items-center content-center;
-}
-
-.arrow {
-  polyline {
-      stroke: #4ade80;
-  }
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
