@@ -33,10 +33,14 @@ export default defineConfig({
       resolve: {
         mainDocuments: defineDocuments([
           { route: "/", filter: `_type == "home"` },
+          { route: "/about", filter: `_type == "about"` },
         ]),
         locations: {
           home: defineLocations({
             locations: [{ title: "Home", href: "/" }],
+          }),
+          about: defineLocations({
+            locations: [{ title: "About", href: "/about" }],
           }),
         },
       },

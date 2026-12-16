@@ -10,6 +10,11 @@ import SanityImage, {
 } from "@/components/atoms/sanity-image"
 import { cn } from "@/utils/cn"
 
+type TableValue = {
+  headerRow?: boolean
+  rows?: { _key: string; cells?: string[] }[]
+}
+
 const href = (value?: string) => stegaClean(value ?? "")
 const linkClass = "underline underline-offset-2"
 
@@ -37,6 +42,11 @@ const components: PortableTextComponents = {
       </Link>
     ),
     underline: ({ children }) => <span className="underline">{children}</span>,
+    // The blue "Instruction:" text of the old modul pages.
+    highlight: ({ children }) => (
+      <span className="text-[hsl(240,75%,60%)]">{children}</span>
+    ),
+    sub: ({ children }) => <sub>{children}</sub>,
   },
   block: {
     normal: ({ children }) => <p>{children}</p>,
@@ -51,6 +61,40 @@ const components: PortableTextComponents = {
     number: ({ children }) => <ol className="list-decimal pl-5">{children}</ol>,
   },
   types: {
+    table: ({ value }: { value: TableValue }) => {
+      const [head, ...body] = value.rows ?? []
+      const rows = value.headerRow ? body : (value.rows ?? [])
+      return (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            {value.headerRow && head && (
+              <thead>
+                <tr>
+                  {head.cells?.map((cell, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: cells are plain strings with no id; a column's position is its identity
+                    <th key={i} className="border px-3 py-1 font-semibold">
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row._key}>
+                  {row.cells?.map((cell, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: cells are plain strings with no id; a column's position is its identity
+                    <td key={i} className="border px-3 py-1">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    },
     image: ({ value }: { value: SanityImageValue & { caption?: string } }) => (
       <figure className="flex flex-col gap-2">
         <SanityImage

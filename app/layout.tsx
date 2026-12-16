@@ -10,12 +10,13 @@ import TOMOStudioHead from "@/components/atoms/tomo-head"
 import VisualEditing from "@/components/atoms/visual-editing"
 import { fontVariables } from "@/styles/fonts"
 import { GA_ID } from "@/utils/analytics"
+import { getSession } from "@/utils/auth"
 import { DEFAULT_TITLE } from "@/utils/fetchMetadata/constants"
 import fetchPageData from "@/utils/fetchPageData"
 import { organization, website } from "@/utils/jsonLd"
+import { hasUnreadNotifications } from "@/utils/notifications"
 import { NO_CRAWL, SITE_BASE_URL } from "@/utils/siteUrl"
 import Wrapper from "./wrapper"
-import "lenis/dist/lenis.css"
 import "@/styles/main.scss"
 import "@/styles/tailwind.css"
 
@@ -46,7 +47,15 @@ export default async function RootLayout({
 }: {
   children: ReactNode
 }) {
-  const { settingAPI } = await fetchPageData()
+  const [{ settingAPI }, session] = await Promise.all([
+    fetchPageData(),
+    getSession(),
+  ])
+  const user = session && {
+    name: session.user.name,
+    role: session.user.role ?? "student",
+    hasUnread: await hasUnreadNotifications(session.user.id),
+  }
   const { isEnabled: isDraftMode } = await draftMode()
   const siteName = stegaClean(settingAPI?.webTitle) || DEFAULT_TITLE
   // CMS images and videos come from Sanity's CDN — open the connection early
@@ -86,7 +95,9 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <Wrapper settingAPI={settingAPI}>{children}</Wrapper>
+        <Wrapper settingAPI={settingAPI} user={user}>
+          {children}
+        </Wrapper>
         {isDraftMode && (
           <>
             <VisualEditing />

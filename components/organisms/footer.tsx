@@ -1,30 +1,27 @@
 import Container from "@/components/atoms/container"
 import Link from "@/components/atoms/link"
-import RichText from "@/components/molecules/rich-text"
-import type { FooterData } from "@/types"
+import SanityImage from "@/components/atoms/sanity-image"
+import type { SettingData } from "@/types"
 
 interface FooterProps {
-  footerData?: FooterData | null
+  settingData?: SettingData | null
 }
 
-const Footer = ({ footerData }: FooterProps) => {
+const Footer = ({ settingData }: FooterProps) => {
   return (
-    <footer className="w-full py-10">
-      <Container innerClassName="flex flex-col gap-4 md:flex-row md:justify-between">
-        <RichText value={footerData?.description} className="max-w-md" />
-        <div className="flex flex-col gap-2">
-          {footerData?.email && (
-            <Link href={`mailto:${footerData.email}`}>{footerData.email}</Link>
-          )}
-          {footerData?.socials?.map((social) => (
-            <Link
-              key={social._key ?? social.link}
-              href={social.link ?? "#"}
-              newTab
-            >
-              {social.name}
-            </Link>
-          ))}
+    <footer className="w-full bg-[#3a343a]">
+      <Container innerClassName="flex flex-col items-start justify-between gap-6 py-6 lg:flex-row lg:items-center">
+        <Link href="/your-learning" className="text-xl font-medium text-white">
+          Your Learning
+        </Link>
+        <div className="relative size-16">
+          <SanityImage
+            image={settingData?.logo}
+            alt={settingData?.webTitle ?? ""}
+            sizes="64px"
+            fill
+            className="object-contain"
+          />
         </div>
       </Container>
     </footer>

@@ -96,13 +96,6 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
-export type HomeReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "home";
-};
-
 export type GeneralSettings = {
   _id: string;
   _type: "generalSettings";
@@ -118,17 +111,6 @@ export type GeneralSettings = {
     alt?: string;
     _type: "image";
   };
-  menu?: Array<{
-    label: string;
-    type: "internal" | "external" | "email" | "phone";
-    internal?: HomeReference;
-    url?: string;
-    email?: string;
-    phone?: string;
-    newTab?: boolean;
-    _type: "link";
-    _key: string;
-  }>;
   seo?: {
     seo_description: string;
     seo_keywords: string;
@@ -157,21 +139,6 @@ export type SanityImageHotspot = {
   y: number;
   height: number;
   width: number;
-};
-
-export type Footer = {
-  _id: string;
-  _type: "footer";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  description?: BlockContent;
-  email?: string;
-  socials?: Array<{
-    name: string;
-    link: string;
-    _key: string;
-  }>;
 };
 
 export type Home = {
@@ -523,11 +490,9 @@ export type AllSanitySchemaTypes =
   | ModulContent
   | BlockContent
   | SanityImageAssetReference
-  | HomeReference
   | GeneralSettings
   | SanityImageCrop
   | SanityImageHotspot
-  | Footer
   | Home
   | About
   | MajorReference
@@ -551,19 +516,65 @@ export type AllSanitySchemaTypes =
 
 // Source: app/(home)/queries.ts
 // Variable: HOME_PAGE_QUERY
-// Query: *[_type == "home"][0] {    title,    description,    image { ..., asset-> { _id, url, metadata { lqip, dimensions } } },    video {      file { asset-> { url } },      poster { ..., asset-> { _id, url, metadata { lqip, dimensions } } }    },    cta { ..., internal-> { _type, "slug": slug.current } }  }
+// Query: *[_type == "home"][0] {    headline,    tagline,    columns[] { _key, title, body },    feature {      title,      body,      image { ..., asset-> { _id, url, metadata { lqip, dimensions } } }    }  }
 export type HOME_PAGE_QUERY_RESULT = {
-  title: null;
-  description: null;
-  image: null;
-  video: null;
-  cta: null;
+  headline: string;
+  tagline: string | null;
+  columns: Array<{
+    _key: string;
+    title: string;
+    body: ModulContent;
+  }> | null;
+  feature: {
+    title: string;
+    body: ModulContent;
+    image: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      _type: "image";
+    } | null;
+  } | null;
 } | null;
 
 // Source: app/(home)/queries.ts
 // Variable: HOME_METADATA_QUERY
 // Query: *[_type == "home"][0] { seo }
 export type HOME_METADATA_QUERY_RESULT = {
+  seo: {
+    seo_description?: string;
+    seo_keywords?: string;
+    seo_image?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      _type: "image";
+    };
+  } | null;
+} | null;
+
+// Source: app/about/queries.ts
+// Variable: ABOUT_PAGE_QUERY
+// Query: *[_type == "about"][0] { body }
+export type ABOUT_PAGE_QUERY_RESULT = {
+  body: ModulContent;
+} | null;
+
+// Source: app/about/queries.ts
+// Variable: ABOUT_METADATA_QUERY
+// Query: *[_type == "about"][0] { seo }
+export type ABOUT_METADATA_QUERY_RESULT = {
   seo: {
     seo_description?: string;
     seo_keywords?: string;
@@ -611,37 +622,25 @@ export type METADATA_SETTINGS_QUERY_RESULT = {
 
 // Source: utils/fetchPageData/constants.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_type == "generalSettings"][0] {  ...,  menu[] { ..., internal-> { _type, "slug": slug.current } }}
+// Query: *[_type == "generalSettings"][0] {  webTitle,  logo { ..., asset-> { _id, url, metadata { lqip, dimensions } } },  seo}
 export type SETTINGS_QUERY_RESULT = {
-  _id: string;
-  _type: "generalSettings";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
   webTitle: string;
-  logo?: {
-    asset?: SanityImageAssetReference;
+  logo: {
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
-  };
-  menu: Array<{
-    label: string;
-    type: "email" | "external" | "internal" | "phone";
-    internal: {
-      _type: "home";
-      slug: null;
-    } | null;
-    url?: string;
-    email?: string;
-    phone?: string;
-    newTab?: boolean;
-    _type: "link";
-    _key: string;
-  }> | null;
-  seo?: {
+  } | null;
+  seo: {
     seo_description: string;
     seo_keywords: string;
     seo_image: {
@@ -652,36 +651,19 @@ export type SETTINGS_QUERY_RESULT = {
       alt?: string;
       _type: "image";
     };
-  };
-} | null;
-
-// Source: utils/fetchPageData/constants.ts
-// Variable: FOOTER_QUERY
-// Query: *[_type == "footer"][0]
-export type FOOTER_QUERY_RESULT = {
-  _id: string;
-  _type: "footer";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  description?: BlockContent;
-  email?: string;
-  socials?: Array<{
-    name: string;
-    link: string;
-    _key: string;
-  }>;
+  } | null;
 } | null;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "home"][0] {\n    title,\n    description,\n    image { ..., asset-> { _id, url, metadata { lqip, dimensions } } },\n    video {\n      file { asset-> { url } },\n      poster { ..., asset-> { _id, url, metadata { lqip, dimensions } } }\n    },\n    cta { ..., internal-> { _type, "slug": slug.current } }\n  }\n': HOME_PAGE_QUERY_RESULT;
+    '\n  *[_type == "home"][0] {\n    headline,\n    tagline,\n    columns[] { _key, title, body },\n    feature {\n      title,\n      body,\n      image { ..., asset-> { _id, url, metadata { lqip, dimensions } } }\n    }\n  }\n': HOME_PAGE_QUERY_RESULT;
     '*[_type == "home"][0] { seo }': HOME_METADATA_QUERY_RESULT;
+    '*[_type == "about"][0] { body }': ABOUT_PAGE_QUERY_RESULT;
+    '*[_type == "about"][0] { seo }': ABOUT_METADATA_QUERY_RESULT;
     '{\n  "updatedAt": *[_type in ["home", "generalSettings"]] | order(_updatedAt desc)[0]._updatedAt,\n  "docs": *[_type in $types && defined(slug.current)] { _type, "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
     '*[_type == "generalSettings"][0] { webTitle, seo }': METADATA_SETTINGS_QUERY_RESULT;
-    '*[_type == "generalSettings"][0] {\n  ...,\n  menu[] { ..., internal-> { _type, "slug": slug.current } }\n}': SETTINGS_QUERY_RESULT;
-    '*[_type == "footer"][0]': FOOTER_QUERY_RESULT;
+    '*[_type == "generalSettings"][0] {\n  webTitle,\n  logo { ..., asset-> { _id, url, metadata { lqip, dimensions } } },\n  seo\n}': SETTINGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

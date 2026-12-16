@@ -7,6 +7,7 @@
 /** Singleton pages: document `_type` → fixed path. */
 export const PAGE_ROUTES: Record<string, string> = {
   home: "/",
+  about: "/about",
 }
 
 /**

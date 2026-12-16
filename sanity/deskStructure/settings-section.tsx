@@ -1,4 +1,4 @@
-import { BiCard, BiDockBottom, BiSliderAlt } from "react-icons/bi"
+import { BiCard, BiSliderAlt } from "react-icons/bi"
 import type { StructureBuilder } from "sanity/structure"
 
 export const createSettingsSection = (S: StructureBuilder) =>
@@ -17,9 +17,5 @@ export const createSettingsSection = (S: StructureBuilder) =>
                 .schemaType("generalSettings")
                 .documentId("generalSettings"),
             ),
-          S.listItem()
-            .title("Footer")
-            .icon(() => <BiDockBottom />)
-            .child(S.document().schemaType("footer").documentId("footer")),
         ]),
     )

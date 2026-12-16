@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test"
 const DESIGN_RULES = ["color-contrast", "link-in-text-block"]
 
 /** Add every route (and one example per dynamic route) here. */
-const PAGES = ["/", "/examples/scroll"]
+const PAGES = ["/", "/about", "/login", "/register", "/forgot-password"]
 
 for (const path of PAGES) {
   test(`${path} loads without errors or serious a11y issues`, async ({

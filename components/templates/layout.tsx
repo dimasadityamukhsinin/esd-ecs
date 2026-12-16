@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
 import Container from "@/components/atoms/container"
 import Footer from "@/components/organisms/footer"
-import type { FooterData } from "@/types"
+import type { SettingData } from "@/types"
 import { cn } from "@/utils/cn"
 
 interface LayoutProps {
   children: ReactNode
-  /** footerAPI from the page's fetchPageData(). */
-  footerData?: FooterData | null
+  /** settingAPI from the page's fetchPageData() — the footer shows its logo. */
+  settingData?: SettingData | null
   mainClassName?: string
   withoutFooter?: boolean
   withoutPadding?: boolean
@@ -21,7 +21,7 @@ interface LayoutProps {
 /** Outermost wrapper of every app/<page>/index.tsx: fades the page in. */
 const Layout = ({
   children,
-  footerData,
+  settingData,
   mainClassName,
   withoutFooter = false,
   withoutPadding = false,
@@ -49,7 +49,7 @@ const Layout = ({
       >
         {children}
       </Container>
-      {!withoutFooter && <Footer footerData={footerData} />}
+      {!withoutFooter && <Footer settingData={settingData} />}
     </motion.main>
   )
 }

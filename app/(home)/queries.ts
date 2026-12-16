@@ -2,14 +2,14 @@ import { defineQuery } from "next-sanity"
 
 export const HOME_PAGE_QUERY = defineQuery(`
   *[_type == "home"][0] {
-    title,
-    description,
-    image { ..., asset-> { _id, url, metadata { lqip, dimensions } } },
-    video {
-      file { asset-> { url } },
-      poster { ..., asset-> { _id, url, metadata { lqip, dimensions } } }
-    },
-    cta { ..., internal-> { _type, "slug": slug.current } }
+    headline,
+    tagline,
+    columns[] { _key, title, body },
+    feature {
+      title,
+      body,
+      image { ..., asset-> { _id, url, metadata { lqip, dimensions } } }
+    }
   }
 `)
 

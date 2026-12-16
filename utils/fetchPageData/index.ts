@@ -1,11 +1,10 @@
 import { sanityFetch } from "@/sanity/lib/fetch"
-import type { FooterData, SettingData } from "@/types"
+import type { SettingData } from "@/types"
 import { type QueriesMap, resolveQueryConfig } from "@/utils/queryEntry"
 import { BASE_QUERIES } from "./constants"
 
 export interface BasePageData {
   settingAPI: SettingData | null
-  footerAPI: FooterData | null
 }
 
 /**

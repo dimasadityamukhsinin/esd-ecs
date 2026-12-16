@@ -1835,11 +1835,6 @@
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.12.tgz#afefe785949f16ac4cdd1e695935a321572dd56a"
   integrity sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==
 
-"@gsap/react@^2.1.2":
-  version "2.1.2"
-  resolved "https://registry.yarnpkg.com/@gsap/react/-/react-2.1.2.tgz#bfc055a41b402e8d1dc56839e9d077407027b0a0"
-  integrity sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw==
-
 "@hookform/resolvers@^6.0.2":
   version "6.0.2"
   resolved "https://registry.yarnpkg.com/@hookform/resolvers/-/resolvers-6.0.2.tgz#9d7e0c6d7f076b6f8dc7d10190e3c71d7e65d20d"
@@ -6576,11 +6571,6 @@ groq@^6.27.0:
   resolved "https://registry.yarnpkg.com/groq/-/groq-6.27.0.tgz#478ca7c9b22bde5f4e10abccf6b1ec793ab55fe5"
   integrity sha512-RVXNmIBeFBAaMS3/NVs1hbS40kvIMqrWeUUXpxtY/FFC53raKQ/R9Inirb1ySgeWSDbmIg0M8dg2rHRcadnFmg==
 
-gsap@^3.15.1:
-  version "3.15.1"
-  resolved "https://registry.yarnpkg.com/gsap/-/gsap-3.15.1.tgz#593af220d8bec874b30c4f4b2f459057bf6fe5a1"
-  integrity sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==
-
 gunzip-maybe@^1.4.2:
   version "1.4.2"
   resolved "https://registry.yarnpkg.com/gunzip-maybe/-/gunzip-maybe-1.4.2.tgz#b913564ae3be0eda6f3de36464837a9cd94b98ac"
@@ -7125,11 +7115,6 @@ lambda-runtimes@3.0.0:
   version "3.0.0"
   resolved "https://registry.yarnpkg.com/lambda-runtimes/-/lambda-runtimes-3.0.0.tgz#f378713d57717e5ed0c540e75aaa5c898c66ac32"
   integrity sha512-fre88KwPAjsDq8jeenv8GlgkdqbKf4wPGTlnKMXEDA5K12A3IptirNFv1koG47IBcgSykCbWYF9T3wmmKJFJtQ==
-
-lenis@^1.3.30:
-  version "1.3.30"
-  resolved "https://registry.yarnpkg.com/lenis/-/lenis-1.3.30.tgz#70bf7460401c7a335bba1ab466feb1fdd895ec15"
-  integrity sha512-RrYCD1E2Nzyy5dk70yxDCz7DMTLvAixy/dk4XA4XNJD4rHrDzmNVM5xsMydDVUJb78dDCnKHOyX5fPBYZkMLMw==
 
 leven@^4.1.0:
   version "4.1.0"

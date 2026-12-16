@@ -1,5 +1,5 @@
-import type { LinkValue } from "@/utils/linkHref"
-import type { PortableRichText, SanityImage } from "./sanity"
+import type { SETTINGS_QUERY_RESULT } from "@/sanity.types"
+import type { SanityImage } from "./sanity"
 
 export interface SeoData {
   seo_description?: string
@@ -8,21 +8,11 @@ export interface SeoData {
 }
 
 /** `generalSettings` — fetched on every page as `settingAPI`. */
-export interface SettingData {
-  webTitle?: string
-  seo?: SeoData
-  menu?: (LinkValue & { _key?: string })[]
-}
+export type SettingData = NonNullable<SETTINGS_QUERY_RESULT>
 
-export interface SocialLink {
-  _key?: string
-  name?: string
-  link?: string
-}
-
-/** `footer` — fetched on every page as `footerAPI`. */
-export interface FooterData {
-  description?: PortableRichText
-  email?: string
-  socials?: SocialLink[]
+/** What the header needs to know about the signed-in user. */
+export interface SessionUser {
+  name: string
+  role: string
+  hasUnread: boolean
 }

@@ -38,6 +38,10 @@ them and what is specific to this project.
   Reset-password mail goes through Gmail SMTP (`utils/mail.ts`).
 - **Scores are computed on the server** from the question definitions in Sanity — never trust a score
   sent by the browser. Modul total = sum of the question scores in sections marked `assessment`.
+- No CMS-edited links or videos in this project, so `CmsLink`, `SanityVideo` and `utils/linkHref.ts` were
+  removed (knip). Copy them back from the template if a schema ever needs `createLinkField` / `createVideoField`.
+- No GSAP / Lenis (removed per the README); Motion stays for page transitions. No `footer` document — the
+  footer only shows the logo from General settings, so `fetchPageData` has just `settingAPI`.
 - Pages that need the logged-in user are dynamic (they read cookies), so `revalidate` there only
   affects the CMS fetches.
 
