@@ -1,14 +1,10 @@
 import type { CSSProperties, ReactNode } from "react"
-import {
-  type ObjectItemProps,
-  type StringInputProps,
-  useFormValue,
-} from "sanity"
+import { type ObjectItemProps, useFormValue } from "sanity"
 
 /**
- * Studio list items for a modul, laid out like the old LMS editor: sections
- * lettered A, B, C…, questions numbered within their section, and the
- * [answers] inside a sentence highlighted.
+ * Studio list items for a modul, laid out like the old Strapi LMS editor:
+ * sections lettered A, B, C…, questions numbered Q1, Q2… within their
+ * section, and the sentences of a question numbered 1, 2, 3…
  */
 
 const badge: CSSProperties = {
@@ -84,41 +80,9 @@ export const BlockItem = (props: ObjectItemProps) => {
   )
 }
 
-/** The sentence field, plus a line showing which words are the answers. */
-export const SentenceInput = (props: StringInputProps) => {
-  const parts = (props.value ?? "").split(/(\[[^\]]+\])/).filter(Boolean)
-  const hasAnswer = parts.some((part) => part.startsWith("["))
-  return (
-    <div style={{ display: "grid", gap: 6 }}>
-      {props.renderDefault(props)}
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
-        {hasAnswer ? (
-          parts.map((part, i) =>
-            part.startsWith("[") ? (
-              <mark
-                // biome-ignore lint/suspicious/noArrayIndexKey: parts of one string, rebuilt on every change
-                key={i}
-                style={{
-                  background: "#bbf7d0",
-                  color: "#14532d",
-                  borderRadius: 3,
-                  padding: "0 3px",
-                  fontWeight: 600,
-                }}
-              >
-                {part.slice(1, -1)}
-              </mark>
-            ) : (
-              // biome-ignore lint/suspicious/noArrayIndexKey: parts of one string, rebuilt on every change
-              <span key={i}>{part}</span>
-            ),
-          )
-        ) : (
-          <span style={{ color: "#b91c1c" }}>
-            No answer yet: put the answer in [square brackets].
-          </span>
-        )}
-      </p>
-    </div>
-  )
-}
+/** A sentence of a question: numbered 1, 2, 3… (the order matters for Stack). */
+export const NumberedItem = (props: ObjectItemProps) => (
+  <WithBadge label={String(props.index + 1)} tone="question">
+    {props.renderDefault(props)}
+  </WithBadge>
+)
