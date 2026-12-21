@@ -1,12 +1,14 @@
 import { BiBookOpen } from "react-icons/bi"
 import { defineArrayMember, defineField, defineType } from "sanity"
+import { SectionItem } from "../../components/modul-items"
 import { createImageField } from "../shared/fields"
-import { questionMembers } from "./modul-questions"
+import { blockItem, questionMembers } from "./modul-questions"
 
 const contentBlock = defineArrayMember({
   name: "contentBlock",
   title: "Material",
   type: "object",
+  components: blockItem,
   fields: [
     defineField({
       name: "body",
@@ -15,13 +17,23 @@ const contentBlock = defineArrayMember({
       validation: (Rule) => Rule.required(),
     }),
   ],
-  preview: { prepare: () => ({ title: "Material" }) },
+  preview: {
+    select: { body: "body" },
+    prepare: ({ body }: { body?: { children?: { text?: string }[] }[] }) => ({
+      title: "Material",
+      subtitle: body
+        ?.flatMap((block) => block.children?.map((child) => child.text) ?? [])
+        .join(" ")
+        .slice(0, 120),
+    }),
+  },
 })
 
 const youtubeBlock = defineArrayMember({
   name: "youtubeBlock",
   title: "YouTube video",
   type: "object",
+  components: blockItem,
   fields: [
     defineField({
       name: "url",
@@ -37,6 +49,7 @@ const audioBlock = defineArrayMember({
   name: "audioBlock",
   title: "Audio",
   type: "object",
+  components: blockItem,
   fields: [
     defineField({
       name: "file",
@@ -81,16 +94,51 @@ const section = defineArrayMember({
       of: [contentBlock, youtubeBlock, audioBlock, ...questionMembers],
     }),
   ],
+  components: { item: SectionItem },
   preview: {
     select: {
       title: "title",
-      subtitle: "description",
+      description: "description",
       assessment: "assessment",
+      blocks: "blocks",
     },
-    prepare: ({ title, subtitle, assessment }) => ({
-      title: assessment ? `${title} (assessment)` : title,
-      subtitle,
-    }),
+    prepare: ({
+      title,
+      description,
+      assessment,
+      blocks,
+    }: {
+      title?: string
+      description?: string
+      assessment?: boolean
+      blocks?: {
+        _type: string
+        point?: number
+        pointOrder?: number
+        pointBlanks?: number
+      }[]
+    }) => {
+      const questions = (blocks ?? []).filter((b) =>
+        b._type.endsWith("Question"),
+      )
+      const total = questions.reduce(
+        (sum, q) =>
+          sum + (q.point ?? 0) + (q.pointOrder ?? 0) + (q.pointBlanks ?? 0),
+        0,
+      )
+      return {
+        title,
+        subtitle: [
+          assessment ? "Assessment (scored)" : "Practice",
+          questions.length
+            ? `${questions.length} questions · ${total} pts`
+            : null,
+          description,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      }
+    },
   },
 })
 

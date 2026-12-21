@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField } from "sanity"
+import { BlockItem, SentenceInput } from "../../components/modul-items"
 
 /**
  * Question blocks of a modul section. Answers are written inline with square
@@ -24,7 +25,7 @@ const sentencesField = (description: string) =>
     title: "Sentences",
     type: "array",
     description,
-    of: [{ type: "string" }],
+    of: [{ type: "string", components: { input: SentenceInput } }],
     validation: (Rule) =>
       Rule.required()
         .min(1)
@@ -45,13 +46,31 @@ const wordsField = defineField({
   validation: (Rule) => Rule.required().min(1),
 })
 
-const preview = (title: string) => ({
-  select: { point: "point" },
-  prepare: ({ point }: { point?: number }) => ({
+/** The [answers] of some sentences, in reading order. */
+const answersIn = (sentences: string[] = []) =>
+  sentences.flatMap((sentence) =>
+    [...sentence.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim()),
+  )
+
+const points = (point?: number) =>
+  point === undefined ? "no points set" : `${point} pts`
+
+/** List preview: the question type, its points and its answers. */
+const blanksPreview = (title: string) => ({
+  select: { point: "point", sentences: "sentences" },
+  prepare: ({
+    point,
+    sentences,
+  }: {
+    point?: number
+    sentences?: string[]
+  }) => ({
     title,
-    subtitle: point === undefined ? undefined : `${point} points`,
+    subtitle: `${points(point)} · Answers: ${answersIn(sentences).join(", ") || "none"}`,
   }),
 })
+
+export const blockItem = { item: BlockItem }
 
 export const dragAndDropQuestion = defineArrayMember({
   name: "dragAndDropQuestion",
@@ -64,7 +83,8 @@ export const dragAndDropQuestion = defineArrayMember({
       'One sentence per row, the answer in brackets: "[Turn on] your sleep setting."',
     ),
   ],
-  preview: preview("Drag and drop"),
+  components: blockItem,
+  preview: blanksPreview("Drag and drop"),
 })
 
 export const typedBlanksQuestion = defineArrayMember({
@@ -77,7 +97,8 @@ export const typedBlanksQuestion = defineArrayMember({
       "One sentence per row, the answer in brackets: \"The word 'it' refers to [computer science]\".",
     ),
   ],
-  preview: preview("Fill in the blanks (typed)"),
+  components: blockItem,
+  preview: blanksPreview("Fill in the blanks (typed)"),
 })
 
 export const wordTableQuestion = defineArrayMember({
@@ -136,7 +157,20 @@ export const wordTableQuestion = defineArrayMember({
       ],
     }),
   ],
-  preview: preview("Word table"),
+  components: blockItem,
+  preview: {
+    select: { point: "point", rows: "rows" },
+    prepare: ({
+      point,
+      rows,
+    }: {
+      point?: number
+      rows?: { prompt?: string; answer?: string }[]
+    }) => ({
+      title: "Word table",
+      subtitle: `${points(point)} · ${(rows ?? []).map((row) => `${row.prompt} → ${row.answer}`).join(", ")}`,
+    }),
+  },
 })
 
 export const numberOrderQuestion = defineArrayMember({
@@ -180,7 +214,23 @@ export const numberOrderQuestion = defineArrayMember({
       ],
     }),
   ],
-  preview: preview("Number the steps"),
+  components: blockItem,
+  preview: {
+    select: { point: "point", items: "items" },
+    prepare: ({
+      point,
+      items,
+    }: {
+      point?: number
+      items?: { text?: string; position?: number }[]
+    }) => ({
+      title: "Number the steps",
+      subtitle: `${points(point)} · Answer: ${[...(items ?? [])]
+        .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+        .map((step) => `${step.position}. ${step.text}`)
+        .join("  ")}`,
+    }),
+  },
 })
 
 export const orderAndFillQuestion = defineArrayMember({
@@ -195,11 +245,20 @@ export const orderAndFillQuestion = defineArrayMember({
       'In the CORRECT order — the site shuffles them. Answer in brackets: "[First], the casings are taken off."',
     ),
   ],
+  components: blockItem,
   preview: {
-    select: { a: "pointOrder", b: "pointBlanks" },
-    prepare: ({ a, b }) => ({
+    select: { a: "pointOrder", b: "pointBlanks", sentences: "sentences" },
+    prepare: ({
+      a,
+      b,
+      sentences,
+    }: {
+      a?: number
+      b?: number
+      sentences?: string[]
+    }) => ({
       title: "Order the sentences + drag and drop",
-      subtitle: `${(a ?? 0) + (b ?? 0)} points`,
+      subtitle: `${points((a ?? 0) + (b ?? 0))} · Answers: ${answersIn(sentences).join(", ") || "none"}`,
     }),
   },
 })

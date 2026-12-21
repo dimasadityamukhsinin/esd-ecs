@@ -60,5 +60,9 @@ them and what is specific to this project.
 ## Project notes
 
 - Created from the `tomostudio/next-interactive-starter` template.
-- Migrated from Strapi (repo `esd-ecs-cms`, Fly.io) in Dec 2026. One-off scripts in
-  `scripts/migrate-strapi/` — delete the folder once the migration is done.
+- Migrated from Strapi (repo `esd-ecs-cms`, archived; Fly apps deleted) in Dec 2026. The migration
+  scripts were removed afterwards (see git history); DB dumps are kept outside the repo.
+- The Studio modul editor mimics the old Strapi LMS editor (`sanity/components/modul-items.tsx`):
+  sections are lettered A, B, C…, questions numbered Q1, Q2… within a section, list previews show
+  the answers, and the [answers] in a sentence are highlighted. Letters and numbers come from the
+  item position — they are not stored, so reordering just renumbers.
