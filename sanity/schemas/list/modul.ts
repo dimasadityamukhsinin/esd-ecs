@@ -6,7 +6,7 @@ import { blockItem, questionMembers } from "./modul-questions"
 
 const contentBlock = defineArrayMember({
   name: "contentBlock",
-  title: "Material",
+  title: "Content",
   type: "object",
   components: blockItem,
   fields: [
@@ -20,7 +20,7 @@ const contentBlock = defineArrayMember({
   preview: {
     select: { body: "body" },
     prepare: ({ body }: { body?: { children?: { text?: string }[] }[] }) => ({
-      title: "Material",
+      title: "Content",
       subtitle: body
         ?.flatMap((block) => block.children?.map((child) => child.text) ?? [])
         .join(" ")
@@ -31,7 +31,7 @@ const contentBlock = defineArrayMember({
 
 const youtubeBlock = defineArrayMember({
   name: "youtubeBlock",
-  title: "YouTube video",
+  title: "Youtube",
   type: "object",
   components: blockItem,
   fields: [
