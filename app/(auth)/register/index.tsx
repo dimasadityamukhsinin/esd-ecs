@@ -65,6 +65,14 @@ const RegisterPage = ({ settingAPI, majors }: RegisterPageProps) => {
           minLength={8}
           required
         />
+        <FormField
+          label="Confirm Password"
+          name="confirm"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
         <SubmitButton>Register</SubmitButton>
       </form>
     </AuthCard>
