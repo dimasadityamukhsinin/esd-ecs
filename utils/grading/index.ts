@@ -1,34 +1,27 @@
 import type { Modul } from "@/sanity.types"
+import { answersOf, type Sentence, segmentsOf } from "./sentence"
+
+export { type Sentence, segmentsOf } from "./sentence"
 
 /**
  * Grading, done on the server only. Answers are stored as a flat string[]:
- * - blanks questions: one entry per [blank], in reading order
+ * - blanks questions: one entry per blank, in reading order
  * - word table: one entry per row
  * - number order: the typed position of each item, in the shown order
  * - order + fill: first the sentence index placed in each slot (0-based,
- *   as strings), then one entry per [blank] in the correct sentence order
+ *   as strings), then one entry per blank in the correct sentence order
  */
 
 type Block = NonNullable<Modul["sections"][number]["blocks"]>[number]
 export type Question = Extract<Block, { _type: `${string}Question` }>
 
-export type Segment = { text: string } | { answer: string }
+/** The correct answer of every blank, in reading order. */
+export const blanksOf = (sentences: Sentence[] | null = []) =>
+  answersOf(sentences)
 
-/** "[Turn on] your sleep setting." → [{ answer: "Turn on" }, { text: " your sleep setting." }] */
-export const parseBlanks = (sentence: string): Segment[] =>
-  sentence
-    .split(/(\[[^\]]+\])/)
-    .filter(Boolean)
-    .map((part) =>
-      part.startsWith("[") && part.endsWith("]")
-        ? { answer: part.slice(1, -1).trim() }
-        : { text: part },
-    )
-
-export const blanksOf = (sentences: string[] = []) =>
-  sentences.flatMap((s) =>
-    parseBlanks(s).flatMap((seg) => ("answer" in seg ? [seg.answer] : [])),
-  )
+/** Number of blanks in one sentence. */
+export const blankCount = (sentence: Sentence) =>
+  segmentsOf(sentence).filter((seg) => "answer" in seg).length
 
 const normalize = (value = "") =>
   value.trim().replace(/\s+/g, " ").toLowerCase()
@@ -54,7 +47,8 @@ export const grade = (question: Question, answers: string[]) => {
       )
       return { correct, score: round(share(question.point, correct)) }
     }
-    case "wordTableQuestion": {
+    case "wordTableQuestion":
+    case "wordTableRightQuestion": {
       const correct = (question.rows ?? []).map((row, i) =>
         same(answers[i], row.answer),
       )

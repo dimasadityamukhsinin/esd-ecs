@@ -261,21 +261,34 @@ export type Modul = {
         }
       | {
           point: number;
+          items: Array<{
+            position: number;
+            text: string;
+            _type: "item";
+            _key: string;
+          }>;
+          _type: "numberOrderQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
           words: Array<string>;
-          sentences: Array<string>;
+          sentences: Array<{
+            parts: Array<{
+              text: string;
+              answer?: boolean;
+              _type: "part";
+              _key: string;
+            }>;
+            _type: "sentence";
+            _key: string;
+          }>;
           _type: "dragAndDropQuestion";
           _key: string;
         }
       | {
           point: number;
-          sentences: Array<string>;
-          _type: "typedBlanksQuestion";
-          _key: string;
-        }
-      | {
-          point: number;
           label?: string;
-          inputSide: "left" | "right";
           rows: Array<{
             prompt: string;
             answer: string;
@@ -287,21 +300,46 @@ export type Modul = {
         }
       | {
           point: number;
-          items: Array<{
-            text: string;
-            position: number;
-            _type: "item";
+          label?: string;
+          rows: Array<{
+            prompt: string;
+            answer: string;
+            _type: "row";
             _key: string;
           }>;
-          _type: "numberOrderQuestion";
+          _type: "wordTableRightQuestion";
           _key: string;
         }
       | {
           pointOrder: number;
           pointBlanks: number;
           words: Array<string>;
-          sentences: Array<string>;
+          sentences: Array<{
+            parts: Array<{
+              text: string;
+              answer?: boolean;
+              _type: "part";
+              _key: string;
+            }>;
+            _type: "sentence";
+            _key: string;
+          }>;
           _type: "orderAndFillQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          sentences: Array<{
+            parts: Array<{
+              text: string;
+              answer?: boolean;
+              _type: "part";
+              _key: string;
+            }>;
+            _type: "sentence";
+            _key: string;
+          }>;
+          _type: "typedBlanksQuestion";
           _key: string;
         }
     >;
@@ -716,15 +754,24 @@ export type MODUL_QUERY_RESULT = {
       | {
           point: number;
           words: Array<string>;
-          sentences: Array<string>;
+          sentences: Array<{
+            parts: Array<{
+              text: string;
+              answer?: boolean;
+              _type: "part";
+              _key: string;
+            }>;
+            _type: "sentence";
+            _key: string;
+          }>;
           _type: "dragAndDropQuestion";
           _key: string;
         }
       | {
           point: number;
           items: Array<{
-            text: string;
             position: number;
+            text: string;
             _type: "item";
             _key: string;
           }>;
@@ -735,20 +782,37 @@ export type MODUL_QUERY_RESULT = {
           pointOrder: number;
           pointBlanks: number;
           words: Array<string>;
-          sentences: Array<string>;
+          sentences: Array<{
+            parts: Array<{
+              text: string;
+              answer?: boolean;
+              _type: "part";
+              _key: string;
+            }>;
+            _type: "sentence";
+            _key: string;
+          }>;
           _type: "orderAndFillQuestion";
           _key: string;
         }
       | {
           point: number;
-          sentences: Array<string>;
+          sentences: Array<{
+            parts: Array<{
+              text: string;
+              answer?: boolean;
+              _type: "part";
+              _key: string;
+            }>;
+            _type: "sentence";
+            _key: string;
+          }>;
           _type: "typedBlanksQuestion";
           _key: string;
         }
       | {
           point: number;
           label?: string;
-          inputSide: "left" | "right";
           rows: Array<{
             prompt: string;
             answer: string;
@@ -756,6 +820,18 @@ export type MODUL_QUERY_RESULT = {
             _key: string;
           }>;
           _type: "wordTableQuestion";
+          _key: string;
+        }
+      | {
+          point: number;
+          label?: string;
+          rows: Array<{
+            prompt: string;
+            answer: string;
+            _type: "row";
+            _key: string;
+          }>;
+          _type: "wordTableRightQuestion";
           _key: string;
         }
       | {

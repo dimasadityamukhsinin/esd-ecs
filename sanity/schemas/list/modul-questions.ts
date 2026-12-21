@@ -1,14 +1,13 @@
 import { defineArrayMember, defineField } from "sanity"
-import { BlockItem, SentenceInput } from "../../components/modul-items"
+import { answersOf, sentenceText } from "../../../utils/grading/sentence"
+import { BlockItem, NumberedItem } from "../../components/modul-items"
 
 /**
- * Question blocks of a modul section. Answers are written inline with square
- * brackets, e.g. "[Turn on] your sleep setting." — the bracketed text is the
- * blank and its correct answer. Scores are worked out on the server from
+ * Question blocks of a modul section, named and laid out like the old Strapi
+ * editor the lecturer knows: a sentence is entered part by part, and the parts
+ * ticked "Answer" become the blanks. Scores are worked out on the server from
  * these definitions, never in the browser.
  */
-
-const BLANK = /\[[^\]]+\]/
 
 const pointField = (name = "point", title = "Point") =>
   defineField({
@@ -19,43 +18,93 @@ const pointField = (name = "point", title = "Point") =>
     validation: (Rule) => Rule.required().min(0),
   })
 
-const sentencesField = (description: string) =>
+type Part = { text?: string; answer?: boolean }
+
+const part = defineArrayMember({
+  name: "part",
+  title: "Part",
+  type: "object",
+  fields: [
+    defineField({
+      name: "text",
+      title: "Content",
+      type: "text",
+      rows: 2,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "answer",
+      title: "Answer",
+      type: "boolean",
+      description: "Ticked: this part is a blank the student has to fill in.",
+      initialValue: false,
+    }),
+  ],
+  preview: {
+    select: { text: "text", answer: "answer" },
+    prepare: ({ text, answer }: Part) => ({
+      title: text,
+      subtitle: answer ? "✓ Answer" : undefined,
+    }),
+  },
+})
+
+const sentence = defineArrayMember({
+  name: "sentence",
+  title: "Sentence",
+  type: "object",
+  components: { item: NumberedItem },
+  fields: [
+    defineField({
+      name: "parts",
+      title: "Parts",
+      type: "array",
+      description:
+        'Enter the sentence part by part, in reading order, and tick "Answer" on the parts that are blanks. E.g. "First" (Answer) + ", the casings are taken off."',
+      of: [part],
+      validation: (Rule) =>
+        Rule.required()
+          .min(1)
+          .custom((parts?: Part[]) =>
+            parts?.some((p) => p.answer)
+              ? true
+              : 'Tick "Answer" on at least one part.',
+          ),
+    }),
+  ],
+  preview: {
+    select: { parts: "parts" },
+    prepare: ({ parts }: { parts?: Part[] }) => ({
+      title: sentenceText({ parts }),
+      subtitle: `Answer: ${answersOf([{ parts }]).join(", ") || "none"}`,
+    }),
+  },
+})
+
+const sentencesField = (title: string, description: string) =>
   defineField({
     name: "sentences",
-    title: "Sentences",
+    title,
     type: "array",
     description,
-    of: [{ type: "string", components: { input: SentenceInput } }],
-    validation: (Rule) =>
-      Rule.required()
-        .min(1)
-        .custom((sentences?: string[]) =>
-          sentences?.every((sentence) => BLANK.test(sentence))
-            ? true
-            : "Every sentence needs at least one [answer] in square brackets.",
-        ),
+    of: [sentence],
+    validation: (Rule) => Rule.required().min(1),
   })
 
 const wordsField = defineField({
   name: "words",
-  title: "Word bank",
+  title: "Drag",
   type: "array",
   description:
-    "Words the student drags into the blanks. Extra words make it harder.",
+    "The words students drag into the blanks. Extra words make it harder; the site shuffles them.",
   of: [{ type: "string" }],
   validation: (Rule) => Rule.required().min(1),
 })
 
-/** The [answers] of some sentences, in reading order. */
-const answersIn = (sentences: string[] = []) =>
-  sentences.flatMap((sentence) =>
-    [...sentence.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim()),
-  )
-
 const points = (point?: number) =>
   point === undefined ? "no points set" : `${point} pts`
 
-/** List preview: the question type, its points and its answers. */
+/** List preview: points and the answers, so they can be checked at a glance. */
 const blanksPreview = (title: string) => ({
   select: { point: "point", sentences: "sentences" },
   prepare: ({
@@ -63,10 +112,10 @@ const blanksPreview = (title: string) => ({
     sentences,
   }: {
     point?: number
-    sentences?: string[]
+    sentences?: { parts?: Part[] }[]
   }) => ({
     title,
-    subtitle: `${points(point)} · Answers: ${answersIn(sentences).join(", ") || "none"}`,
+    subtitle: `${points(point)} · Answers: ${answersOf(sentences).join(", ") || "none"}`,
   }),
 })
 
@@ -74,117 +123,131 @@ export const blockItem = { item: BlockItem }
 
 export const dragAndDropQuestion = defineArrayMember({
   name: "dragAndDropQuestion",
-  title: "Drag and drop",
+  title: "Drag and Drop",
   type: "object",
+  components: blockItem,
   fields: [
     pointField(),
     wordsField,
     sentencesField(
-      'One sentence per row, the answer in brackets: "[Turn on] your sleep setting."',
+      "Drop",
+      "The sentences with blanks. Students drag the words from Drag into them.",
     ),
   ],
-  components: blockItem,
-  preview: blanksPreview("Drag and drop"),
+  preview: blanksPreview("Drag and Drop"),
 })
 
 export const typedBlanksQuestion = defineArrayMember({
   name: "typedBlanksQuestion",
-  title: "Fill in the blanks (typed)",
+  title: "Essay",
   type: "object",
+  components: blockItem,
   fields: [
     pointField(),
     sentencesField(
-      "One sentence per row, the answer in brackets: \"The word 'it' refers to [computer science]\".",
+      "Question",
+      "The sentences with blanks. Students type the answer into each blank.",
     ),
   ],
-  components: blockItem,
-  preview: blanksPreview("Fill in the blanks (typed)"),
+  preview: blanksPreview("Essay"),
+})
+
+const wordTableFields = [
+  pointField(),
+  defineField({
+    name: "label",
+    title: "Verb",
+    type: "string",
+    description: 'Shown between the two columns, e.g. "+ ing".',
+  }),
+  defineField({
+    name: "rows",
+    title: "Question and Answer",
+    type: "array",
+    validation: (Rule) => Rule.required().min(1),
+    of: [
+      defineArrayMember({
+        type: "object",
+        name: "row",
+        fields: [
+          defineField({
+            name: "prompt",
+            title: "Question",
+            type: "string",
+            validation: (Rule) => Rule.required(),
+          }),
+          defineField({
+            name: "answer",
+            title: "Answer",
+            type: "string",
+            validation: (Rule) => Rule.required(),
+          }),
+        ],
+        preview: {
+          select: { title: "prompt", answer: "answer" },
+          prepare: ({
+            title,
+            answer,
+          }: {
+            title?: string
+            answer?: string
+          }) => ({
+            title,
+            subtitle: `Answer: ${answer ?? ""}`,
+          }),
+        },
+      }),
+    ],
+  }),
+]
+
+const wordTablePreview = (title: string) => ({
+  select: { point: "point", rows: "rows" },
+  prepare: ({
+    point,
+    rows,
+  }: {
+    point?: number
+    rows?: { prompt?: string; answer?: string }[]
+  }) => ({
+    title,
+    subtitle: `${points(point)} · ${(rows ?? []).map((row) => `${row.prompt} → ${row.answer}`).join(", ")}`,
+  }),
 })
 
 export const wordTableQuestion = defineArrayMember({
   name: "wordTableQuestion",
-  title: "Word table",
+  title: "Fill in the blank - Left Answer",
   type: "object",
-  fields: [
-    pointField(),
-    defineField({
-      name: "label",
-      title: "Middle label",
-      type: "string",
-      description: 'Shown between the two columns, e.g. "+ ing".',
-    }),
-    defineField({
-      name: "inputSide",
-      title: "Student types in",
-      type: "string",
-      options: {
-        list: [
-          { title: "Left column", value: "left" },
-          { title: "Right column", value: "right" },
-        ],
-        layout: "radio",
-      },
-      initialValue: "left",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "rows",
-      title: "Rows",
-      type: "array",
-      validation: (Rule) => Rule.required().min(1),
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "row",
-          fields: [
-            defineField({
-              name: "prompt",
-              title: "Shown word",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: "answer",
-              title: "Answer",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            }),
-          ],
-          preview: {
-            select: { title: "prompt", subtitle: "answer" },
-          },
-        }),
-      ],
-    }),
-  ],
+  description: "Students type the answer in the left column.",
   components: blockItem,
-  preview: {
-    select: { point: "point", rows: "rows" },
-    prepare: ({
-      point,
-      rows,
-    }: {
-      point?: number
-      rows?: { prompt?: string; answer?: string }[]
-    }) => ({
-      title: "Word table",
-      subtitle: `${points(point)} · ${(rows ?? []).map((row) => `${row.prompt} → ${row.answer}`).join(", ")}`,
-    }),
-  },
+  fields: wordTableFields,
+  preview: wordTablePreview("Fill in the blank - Left Answer"),
+})
+
+export const wordTableRightQuestion = defineArrayMember({
+  name: "wordTableRightQuestion",
+  title: "Fill in the blank - Right Answer",
+  type: "object",
+  description: "Students type the answer in the right column.",
+  components: blockItem,
+  fields: wordTableFields,
+  preview: wordTablePreview("Fill in the blank - Right Answer"),
 })
 
 export const numberOrderQuestion = defineArrayMember({
   name: "numberOrderQuestion",
-  title: "Number the steps",
+  title: "Arrange",
   type: "object",
+  components: blockItem,
   fields: [
     pointField(),
     defineField({
       name: "items",
-      title: "Items",
+      title: "Arrange",
       type: "array",
       description:
-        "Shown in this order; the student types each item's position.",
+        "Shown in this order; students type the Number (correct position) of each.",
       validation: (Rule) => Rule.required().min(2),
       of: [
         defineArrayMember({
@@ -192,16 +255,17 @@ export const numberOrderQuestion = defineArrayMember({
           name: "item",
           fields: [
             defineField({
-              name: "text",
-              title: "Text",
-              type: "string",
-              validation: (Rule) => Rule.required(),
+              name: "position",
+              title: "Number",
+              type: "number",
+              description: "The correct position of this step.",
+              validation: (Rule) => Rule.required().integer().min(1),
             }),
             defineField({
-              name: "position",
-              title: "Correct position",
-              type: "number",
-              validation: (Rule) => Rule.required().integer().min(1),
+              name: "text",
+              title: "Content",
+              type: "string",
+              validation: (Rule) => Rule.required(),
             }),
           ],
           preview: {
@@ -214,7 +278,6 @@ export const numberOrderQuestion = defineArrayMember({
       ],
     }),
   ],
-  components: blockItem,
   preview: {
     select: { point: "point", items: "items" },
     prepare: ({
@@ -224,7 +287,7 @@ export const numberOrderQuestion = defineArrayMember({
       point?: number
       items?: { text?: string; position?: number }[]
     }) => ({
-      title: "Number the steps",
+      title: "Arrange",
       subtitle: `${points(point)} · Answer: ${[...(items ?? [])]
         .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
         .map((step) => `${step.position}. ${step.text}`)
@@ -235,17 +298,18 @@ export const numberOrderQuestion = defineArrayMember({
 
 export const orderAndFillQuestion = defineArrayMember({
   name: "orderAndFillQuestion",
-  title: "Order the sentences + drag and drop",
+  title: "Stack with Drag and Drop",
   type: "object",
+  components: blockItem,
   fields: [
-    pointField("pointOrder", "Point for the order"),
-    pointField("pointBlanks", "Point for the blanks"),
+    pointField("pointOrder", "Point Stack"),
+    pointField("pointBlanks", "Point Drop"),
     wordsField,
     sentencesField(
-      'In the CORRECT order — the site shuffles them. Answer in brackets: "[First], the casings are taken off."',
+      "Drop",
+      "The sentences in the CORRECT order (1 first); the site shuffles them and students put them back in order, then fill the blanks.",
     ),
   ],
-  components: blockItem,
   preview: {
     select: { a: "pointOrder", b: "pointBlanks", sentences: "sentences" },
     prepare: ({
@@ -255,18 +319,20 @@ export const orderAndFillQuestion = defineArrayMember({
     }: {
       a?: number
       b?: number
-      sentences?: string[]
+      sentences?: { parts?: Part[] }[]
     }) => ({
-      title: "Order the sentences + drag and drop",
-      subtitle: `${points((a ?? 0) + (b ?? 0))} · Answers: ${answersIn(sentences).join(", ") || "none"}`,
+      title: "Stack with Drag and Drop",
+      subtitle: `${points((a ?? 0) + (b ?? 0))} · Answers: ${answersOf(sentences).join(", ") || "none"}`,
     }),
   },
 })
 
+/** In the order of the old Strapi "Add a component" menu. */
 export const questionMembers = [
-  dragAndDropQuestion,
-  typedBlanksQuestion,
-  wordTableQuestion,
   numberOrderQuestion,
+  dragAndDropQuestion,
+  wordTableQuestion,
+  wordTableRightQuestion,
   orderAndFillQuestion,
+  typedBlanksQuestion,
 ]

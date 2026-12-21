@@ -1,9 +1,10 @@
 import {
-  blanksOf,
+  blankCount,
   isQuestion,
   maxScore,
-  parseBlanks,
   type Question,
+  type Sentence,
+  segmentsOf,
 } from "@/utils/grading"
 import type {
   BlockView,
@@ -47,18 +48,18 @@ export const shuffleOrder = (count: number, seed: string) => {
 const shuffled = <T>(items: T[], seed: string) =>
   shuffleOrder(items.length, seed).map((i) => items[i])
 
-/** Sentences with each [answer] replaced by a numbered blank. */
-const toLines = (sentences: string[]) => {
+/** Sentences with each answer replaced by a numbered blank. */
+const toLines = (sentences: Sentence[]) => {
   let blank = 0
   return sentences.map((sentence) =>
-    parseBlanks(sentence).map(
+    segmentsOf(sentence).map(
       (seg): ViewSegment => ("answer" in seg ? { blank: blank++ } : seg),
     ),
   )
 }
 
-const filled = (sentence: string): SolutionLine =>
-  parseBlanks(sentence).map((seg) =>
+const filled = (sentence: Sentence): SolutionLine =>
+  segmentsOf(sentence).map((seg) =>
     "answer" in seg ? { text: seg.answer, answer: true } : seg,
   )
 
@@ -69,11 +70,12 @@ export const solutionOf = (question: Question): SolutionLine[] => {
     case "orderAndFillQuestion":
       return (question.sentences ?? []).map(filled)
     case "wordTableQuestion":
+    case "wordTableRightQuestion":
       return (question.rows ?? []).map((row) => {
         const answer = { text: row.answer ?? "", answer: true }
         const label = { text: ` ${question.label ?? ""} ` }
         const prompt = { text: row.prompt ?? "" }
-        return question.inputSide === "right"
+        return sideOf(question) === "right"
           ? [prompt, label, answer]
           : [answer, label, prompt]
       })
@@ -86,6 +88,21 @@ export const solutionOf = (question: Question): SolutionLine[] => {
         ])
   }
 }
+
+/**
+ * Which column the student types in. Tables saved before the Left/Right
+ * Answer types were split carry it in `inputSide` instead.
+ */
+const sideOf = (
+  question: Extract<
+    Question,
+    { _type: "wordTableQuestion" | "wordTableRightQuestion" }
+  >,
+) =>
+  question._type === "wordTableRightQuestion" ||
+  (question as { inputSide?: string }).inputSide === "right"
+    ? "right"
+    : "left"
 
 const toQuestionView = (
   question: Question,
@@ -108,11 +125,12 @@ const toQuestionView = (
         lines: toLines(question.sentences ?? []),
       }
     case "wordTableQuestion":
+    case "wordTableRightQuestion":
       return {
         ...base,
         type: "wordTable",
         label: question.label ?? "",
-        inputSide: question.inputSide === "right" ? "right" : "left",
+        inputSide: sideOf(question),
         prompts: (question.rows ?? []).map((row) => row.prompt ?? ""),
       }
     case "numberOrderQuestion":
@@ -156,10 +174,10 @@ export const toGradingAnswers = (
   let offset = count
   for (const i of shown) {
     starts[i] = offset
-    offset += blanksOf([sentences[i]]).length
+    offset += blankCount(sentences[i])
   }
   const blanks = sentences.flatMap((sentence, i) =>
-    answers.slice(starts[i], starts[i] + blanksOf([sentence]).length),
+    answers.slice(starts[i], starts[i] + blankCount(sentence)),
   )
   return [...order, ...blanks]
 }

@@ -62,7 +62,9 @@ them and what is specific to this project.
 - Created from the `tomostudio/next-interactive-starter` template.
 - Migrated from Strapi (repo `esd-ecs-cms`, archived; Fly apps deleted) in Dec 2026. The migration
   scripts were removed afterwards (see git history); DB dumps are kept outside the repo.
-- The Studio modul editor mimics the old Strapi LMS editor (`sanity/components/modul-items.tsx`):
-  sections are lettered A, B, C…, questions numbered Q1, Q2… within a section, list previews show
-  the answers, and the [answers] in a sentence are highlighted. Letters and numbers come from the
-  item position — they are not stored, so reordering just renumbers.
+- The Studio modul editor mimics the old Strapi LMS editor the lecturer knows: question types carry
+  the Strapi names (Arrange, Drag and Drop, Fill in the blank - Left/Right Answer, Stack with Drag
+  and Drop, Essay), sentences are entered part by part with an "Answer" tick on the blanks, sections
+  are lettered A, B, C… and questions numbered Q1, Q2… (`sanity/components/modul-items.tsx`; from the
+  item position, not stored). Sentence parts are read through `segmentsOf` (`utils/grading/sentence.ts`),
+  which also still reads the older `[answer]` bracket strings.
