@@ -131,7 +131,7 @@ const section = defineArrayMember({
         subtitle: [
           assessment ? "Assessment (scored)" : "Practice",
           questions.length
-            ? `${questions.length} questions · ${total} pts`
+            ? `${questions.length} ${questions.length === 1 ? "question" : "questions"} · ${total} pts`
             : null,
           description,
         ]
