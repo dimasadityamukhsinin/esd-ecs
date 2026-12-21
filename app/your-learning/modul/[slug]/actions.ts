@@ -24,6 +24,8 @@ export const submitAnswer = async (
   answers: string[],
 ): Promise<SubmitResult> => {
   if (
+    typeof slug !== "string" ||
+    typeof questionKey !== "string" ||
     !Array.isArray(answers) ||
     answers.length > MAX_ANSWERS ||
     answers.some((a) => typeof a !== "string" || a.length > MAX_LENGTH)

@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { db } from "@/db"
 import { comment, commentLike } from "@/db/schema"
+import { formId } from "@/utils/formId"
 import { loadModul } from "../utils/access"
 
 export type CommentState = { error?: string; ok?: number } | undefined
@@ -31,7 +32,7 @@ export const postComment = async (
   }
   const { user, modul } = await loadModul(slug, false)
 
-  let parentId: number | null = Number(formData.get("parentId")) || null
+  let parentId = formId(formData, "parentId")
   if (parentId) {
     const parent = await commentInModul(parentId, modul._id)
     if (!parent) return { error: "That comment was removed." }
@@ -46,7 +47,7 @@ export const postComment = async (
 
 /** Authors can delete their own comment; lecturers any (with its replies). */
 export const deleteComment = async (slug: string, formData: FormData) => {
-  const id = Number(formData.get("commentId"))
+  const id = formId(formData, "commentId")
   const { user, modul } = await loadModul(slug, false)
   if (!id) return
   await db
@@ -62,7 +63,7 @@ export const deleteComment = async (slug: string, formData: FormData) => {
 }
 
 export const toggleLike = async (slug: string, formData: FormData) => {
-  const id = Number(formData.get("commentId"))
+  const id = formId(formData, "commentId")
   const { user, modul } = await loadModul(slug, false)
   if (!id || !(await commentInModul(id, modul._id))) return
 

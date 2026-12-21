@@ -264,9 +264,15 @@ const QuestionBlock = ({
       return
     setError(null)
     startTransition(async () => {
-      const res = await submitAnswer(slug, question.key, answers)
-      if ("error" in res) setError(res.error)
-      else setResult(res)
+      try {
+        const res = await submitAnswer(slug, question.key, answers)
+        if ("error" in res) setError(res.error)
+        else setResult(res)
+      } catch {
+        setError(
+          "Couldn't send the answer. Check your connection and try again.",
+        )
+      }
     })
   }
 

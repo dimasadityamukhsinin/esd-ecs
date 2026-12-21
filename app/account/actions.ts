@@ -4,8 +4,9 @@ import { and, eq, ne } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { headers } from "next/headers"
 import { db } from "@/db"
-import { session as sessionTable, user as userTable } from "@/db/schema"
+import { session as sessionTable } from "@/db/schema"
 import type { FormState } from "@/types"
+import { accountTaken, profileError } from "@/utils/account"
 import { auth, getSession } from "@/utils/auth"
 import { requireUser } from "@/utils/learning"
 
@@ -20,13 +21,10 @@ export const updateProfile = async (
   const name = text(formData, "name")
   const username = text(formData, "username")
   if (!name || !username) return { error: "Please fill in both fields." }
-
-  const [taken] = await db
-    .select({ id: userTable.id })
-    .from(userTable)
-    .where(and(eq(userTable.username, username), ne(userTable.id, user.id)))
-    .limit(1)
-  if (taken) return { error: "That username is already in use." }
+  const invalid = profileError(name, username)
+  if (invalid) return { error: invalid }
+  if (await accountTaken({ username }, user.id))
+    return { error: "That username is already in use." }
 
   await auth.api.updateUser({
     body: { name, username },

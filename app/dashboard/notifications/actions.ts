@@ -9,6 +9,7 @@ import {
   user as userTable,
 } from "@/db/schema"
 import type { FormState } from "@/types"
+import { formId } from "@/utils/formId"
 import { requireLecturer } from "@/utils/learning"
 
 const MAX_LENGTH = 2000
@@ -66,7 +67,7 @@ export const sendNotification = async (
 
 export const deleteNotification = async (formData: FormData) => {
   await requireLecturer()
-  const id = Number(formData.get("id"))
+  const id = formId(formData, "id")
   if (id) await db.delete(notification).where(eq(notification.id, id))
   revalidatePath("/", "layout")
 }
