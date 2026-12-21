@@ -30,6 +30,9 @@ export const register = async (
   if (password.length < 8) {
     return { error: "The password needs at least 8 characters." }
   }
+  if (password !== formData.get("confirm")) {
+    return { error: "The passwords don't match." }
+  }
   const majors = await sanityFetch<MAJORS_QUERY_RESULT>({ query: MAJORS_QUERY })
   if (!majors?.some((major) => major._id === majorId)) {
     return { error: "Please choose your major." }
