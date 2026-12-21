@@ -3940,17 +3940,7 @@
     nanoid "^3.3.17"
     rxjs "^7.8.2"
 
-"@sanity/client@^8.14.1", "@sanity/client@^8.15.0", "@sanity/client@^8.15.1", "@sanity/client@^8.16.0", "@sanity/client@^8.6.1", "@sanity/client@^8.6.2":
-  version "8.17.0"
-  resolved "https://registry.yarnpkg.com/@sanity/client/-/client-8.17.0.tgz#436813530f552507709a27d5a0ec1232fe475dab"
-  integrity sha512-X7qnv2HdKPZUKlrLBRsjw+8yKqjCJd2i2V3cV1CRY5zq9k0wB1mhWpiwXiJhcRTBza8wdQtNSCdQCh8hBoZ71g==
-  dependencies:
-    eventsource "^5.1.4"
-    get-it "^9.7.0"
-    obug "^3.0.0"
-    rxjs "^7.8.2"
-
-"@sanity/client@^8.17.0":
+"@sanity/client@^8.14.1", "@sanity/client@^8.15.0", "@sanity/client@^8.15.1", "@sanity/client@^8.16.0", "@sanity/client@^8.17.0", "@sanity/client@^8.18.0", "@sanity/client@^8.6.1", "@sanity/client@^8.6.2":
   version "8.18.0"
   resolved "https://registry.yarnpkg.com/@sanity/client/-/client-8.18.0.tgz#c1673ffefb6566041e0b6430c4c8d7261d2f96ff"
   integrity sha512-TnTpFoVOpiapDOHgEYwKcqjSB/Pp9ze3WJAX5BJ9BbXrT0bO+XtgoE8XKTszkI3rg8iZcxFPBrEvicZIi9CiHw==
